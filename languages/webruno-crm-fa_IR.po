@@ -54,3 +54,30 @@ msgstr "برای بررسی محل این سرور به وردرانو دستر�
 #. translators: 1: Webruno server host, 2: error message
 msgid "Could not reach %1$s: %2$s. Webruno does not switch to another server on its own; you can change the server manually and try again."
 msgstr "اتصال به %1$s برقرار نشد: %2$s. وردرانو به‌صورت خودکار به سرور دیگری سوئیچ نمی‌کند؛ می‌توانید سرور را دستی تغییر دهید و دوباره تلاش کنید."
+
+msgid "This plugin is free"
+msgstr "این افزونه رایگان است"
+
+msgid "Everything on this page is free to use, with no locked features."
+msgstr "همه امکانات این صفحه رایگان است و هیچ قابلیتی قفل نیست."
+
+msgid "Optional Webruno services are separate: managing your site with an AI assistant is free for 14 days and then needs a paid Webruno plan."
+msgstr "سرویس‌های اختیاری وبرانو جدا هستند: مدیریت سایت با دستیار هوش مصنوعی ۱۴ روز رایگان است و بعد از آن به پلن پولی وبرانو نیاز دارد."
+
+msgid "Webruno CRM plans start at 1,490,000 Toman per month."
+msgstr "پلن‌های CRM وبرانو از ۱٬۴۹۰٬۰۰۰ تومان در ماه شروع می‌شوند."
+
+msgid "See Webruno plans"
+msgstr "مشاهده پلن‌های وبرانو"
+
+msgid "Showing your top 10 customers by lifetime value. Tag VIPs, add notes, and send a one-off message, all free."
+msgstr "۱۰ مشتری برتر بر اساس ارزش خرید. برچسب VIP، یادداشت و ارسال پیام، همه رایگان."
+
+msgid "your orders and leads in one place on Webruno. Connecting is free."
+msgstr "سفارش‌ها و لیدهای شما یک‌جا در وبرانو. اتصال رایگان است."
+
+msgid "Connect your site:"
+msgstr "سایت خود را متصل کنید:"
+
+msgid "About Webruno CRM"
+msgstr "درباره CRM وبرانو"

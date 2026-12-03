@@ -7,8 +7,6 @@ class Webruno_Admin {
         add_action('admin_menu', [__CLASS__, 'menu']);
         add_action('admin_init', [__CLASS__, 'register_settings']);
         add_action('admin_enqueue_scripts', [__CLASS__, 'assets']);
-        add_action('admin_notices', [__CLASS__, 'maybe_render_upgrade_notice']);
-        add_action('admin_init', [__CLASS__, 'handle_dismiss_upgrade_notice']);
     }
 
     public static function menu() {
@@ -108,8 +106,8 @@ class Webruno_Admin {
         Webruno_Dashboard::render();
         ?>
         <div class="webruno-crm-connect-box" style="max-width:640px;padding:24px;background:#fff;border:1px solid #ccd0d4;border-radius:6px;">
-            <p><strong><?php esc_html_e('Connect to get this on autopilot:', 'webruno-crm'); ?></strong>
-                <?php esc_html_e('automatic follow-ups, repeat-buyer tags, and cold-lead reminders — without leaving wp-admin.', 'webruno-crm'); ?></p>
+            <p><strong><?php esc_html_e('Connect your site:', 'webruno-crm'); ?></strong>
+                <?php esc_html_e('your orders and leads in one place on Webruno. Connecting is free.', 'webruno-crm'); ?></p>
 
             <?php $region_state = Webruno_Region::get_state(); ?>
             <p>
@@ -193,13 +191,7 @@ class Webruno_Admin {
         Webruno_Dashboard::render();
         ?>
 
-        <div style="padding:20px;background:#fff;border:1px solid #ccd0d4;border-radius:6px;margin-top:20px;">
-            <h2 style="margin-top:0;"><?php esc_html_e('Want more from this data?', 'webruno-crm'); ?></h2>
-            <p><?php esc_html_e('Webruno CRM Pro gives you a full pipeline view, call scripts, automation, and reporting — right alongside the leads and orders this plugin already sends over.', 'webruno-crm'); ?></p>
-            <a href="https://webruno.com/crm-pricing" class="button button-primary" target="_blank" rel="noopener noreferrer">
-                <?php esc_html_e('See Webruno CRM Pro', 'webruno-crm'); ?> ↗
-            </a>
-        </div>
+        <p><a href="<?php echo esc_url(Webruno_Dashboard::site_url_for('crm')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('About Webruno CRM', 'webruno-crm'); ?> ↗</a></p>
         <?php
     }
 
@@ -260,48 +252,5 @@ class Webruno_Admin {
             <?php if (class_exists('Webruno_Content_API')) { Webruno_Content_API::render_settings_section(); } ?>
         </div>
         <?php
-    }
-
-    /**
-     * Optional, dismissible admin notice pointing at Pro -- shown only on
-     * Webruno CRM's own screens, only when there's a real, specific reason
-     * (at least one stale or repeat customer), and only after the user has
-     * connected. Informational, not a blocker: never appears on other
-     * wp-admin screens, never disables plugin functionality, and dismissing
-     * it persists per-user.
-     */
-    public static function maybe_render_upgrade_notice() {
-        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-        if (!$screen || strpos($screen->id, 'webruno-crm') === false) return;
-        if (!current_user_can('manage_options')) return;
-        if (!class_exists('Webruno_Auth') || !Webruno_Auth::is_connected()) return;
-        if (get_user_meta(get_current_user_id(), 'webruno_crm_dismissed_upgrade_notice', true)) return;
-        if (!class_exists('Webruno_Dashboard') || !class_exists('WooCommerce')) return;
-        if (!method_exists('Webruno_Dashboard', 'get_upgrade_signal')) return;
-
-        $signal = Webruno_Dashboard::get_upgrade_signal();
-        if (!$signal) return;
-
-        $dismiss_url = wp_nonce_url(
-            add_query_arg('webruno_crm_dismiss_upgrade_notice', '1'),
-            'webruno_crm_dismiss_upgrade_notice'
-        );
-        ?>
-        <div class="notice notice-info is-dismissible webruno-crm-upgrade-notice">
-            <p>
-                <strong><?php esc_html_e('Webruno CRM:', 'webruno-crm'); ?></strong>
-                <?php echo esc_html($signal); ?>
-                <a href="https://webruno.com/crm-pricing" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See CRM Pro', 'webruno-crm'); ?></a>
-            </p>
-        </div>
-        <?php
-    }
-
-    /** Handles the dismiss-upgrade-notice link so it stays dismissed for this admin user. */
-    public static function handle_dismiss_upgrade_notice() {
-        if (!isset($_GET['webruno_crm_dismiss_upgrade_notice'])) return;
-        if (!current_user_can('manage_options')) return;
-        check_admin_referer('webruno_crm_dismiss_upgrade_notice');
-        update_user_meta(get_current_user_id(), 'webruno_crm_dismissed_upgrade_notice', 1);
     }
 }

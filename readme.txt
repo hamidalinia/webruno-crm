@@ -22,7 +22,7 @@ Webruno CRM connects your WordPress site to your Webruno account so you can:
 * Receive status updates back from Webruno via a secure webhook
 * Connect an AI assistant to your site through MCP: it can read your posts, pages, media and WooCommerce products and, only if you allow it, create and edit content
 
-All sync sources are optional and off by default except leads and orders. The plugin itself has no paid tier and no feature lock. It works together with a Webruno account: CRM sync needs a free account, and managing your site with an AI assistant (MCP) is free for a 14-day trial, after which it needs a paid Webruno plan. Plans and prices are on webruno.com.
+All sync sources are optional and off by default except leads and orders. The plugin is free and none of its features are locked. It works together with a Webruno account, and some Webruno services are paid: CRM sync needs a free account, and managing your site with an AI assistant (MCP) is free for a 14-day trial, after which it needs a paid Webruno plan. Plans and prices are on webruno.com/plans and webruno.ir/plans.
 
 = Connect to an AI assistant (MCP) =
 
@@ -85,6 +85,7 @@ New: connect an AI assistant to your site through MCP. Both access switches are 
 = 1.1.1 =
 Security: content returned to AI assistants is now sanitised like content written by them.
 Fixed: contributors can list their own drafts.
+Changed: removed the locked preview, the upgrade notice and the broken pricing links; the dashboard now says clearly what is free.
 
 = 1.1.0 =
 * New: AI assistant access through MCP (Claude, ChatGPT, Claude Code, Cursor) with a "Connect to AI" page that shows your MCP address and setup steps

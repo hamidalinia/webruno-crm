@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) exit;
  * Local, zero-account CRM view: reads data already on the site (orders,
  * customers, products, CF7/WPForms leads, users) and renders a stats grid,
  * a revenue trend chart, a real customer table, top products, rule-based
- * recommendations, a locked automation preview, and an inline pricing card.
+ * recommendations, and a short note about what is free and where the paid Webruno plans are.
  * Runs entirely before any Webruno connection exists -- this IS the
- * "why would I pay" moment, so the purchase path lives on this page.
+ * Every feature of this dashboard is free; nothing here is locked.
  */
 class Webruno_Dashboard {
 
@@ -24,8 +24,7 @@ class Webruno_Dashboard {
             <?php if (!empty($customers)) self::render_customer_table($customers, $stats['currency']); ?>
             <?php if (!empty($products)) self::render_top_products($products, $stats['currency']); ?>
             <?php if (!empty($recs)) self::render_recommendations($recs); ?>
-            <?php self::render_pro_preview($stats, $customers); ?>
-            <?php self::render_pricing_inline($stats); ?>
+            <?php self::render_free_note(); ?>
         </div>
         <?php // JS for VIP/notes/compose/send lives in assets/admin.js (event delegation), not inline. ?>
         <?php
@@ -543,7 +542,7 @@ class Webruno_Dashboard {
                 </tbody>
             </table>
             <p class="webruno-dash-customers-note">
-                <?php esc_html_e('Showing your top 10 customers by lifetime value. Tag VIPs, add notes, and send a one-off message free — Pro does all of this automatically, with AI-personalized copy.', 'webruno-crm'); ?>
+                <?php esc_html_e('Showing your top 10 customers by lifetime value. Tag VIPs, add notes, and send a one-off message, all free.', 'webruno-crm'); ?>
             </p>
         </div>
         <?php
@@ -588,8 +587,8 @@ class Webruno_Dashboard {
                 'text' => sprintf(
                     /* translators: %d: number of customers who haven't ordered in 60+ days */
                     _n(
-                        '%d customer hasn\'t ordered in 60+ days — Webruno can auto-send a win-back message.',
-                        '%d customers haven\'t ordered in 60+ days — Webruno can auto-send win-back messages.',
+                        '%d customer hasn\'t ordered in 60+ days. Send them a message from the customer table.',
+                        '%d customers haven\'t ordered in 60+ days. Send them a message from the customer table.',
                         $s['stale_customers'],
                         'webruno-crm'
                     ),
@@ -604,8 +603,8 @@ class Webruno_Dashboard {
                 'text' => sprintf(
                     /* translators: %d: number of repeat customers */
                     _n(
-                        '%d customer ordered more than once this month — Webruno can flag repeat buyers automatically.',
-                        '%d customers ordered more than once this month — Webruno can flag repeat buyers automatically.',
+                        '%d customer ordered more than once this month. You can tag them as VIP.',
+                        '%d customers ordered more than once this month. You can tag them as VIP.',
                         $s['repeat_customers'],
                         'webruno-crm'
                     ),
@@ -619,7 +618,7 @@ class Webruno_Dashboard {
                 'icon' => '⭐',
                 'text' => sprintf(
                     /* translators: 1: customer name, 2: currency+amount */
-                    __('%1$s is your top customer with %2$s lifetime — Webruno can auto-tag VIPs and notify you on their next order.', 'webruno-crm'),
+                    __('%1$s is your top customer with %2$s lifetime. You can tag them as VIP.', 'webruno-crm'),
                     $s['top_customer']['name'],
                     $s['currency'] . number_format_i18n($s['top_customer']['total'], 0)
                 ),
@@ -632,8 +631,8 @@ class Webruno_Dashboard {
                 'text' => sprintf(
                     /* translators: %d: number of form leads */
                     _n(
-                        '%d form lead came in this month with no follow-up tracking — Webruno reminds you when a lead goes cold.',
-                        '%d form leads came in this month with no follow-up tracking — Webruno reminds you when a lead goes cold.',
+                        '%d form lead came in this month. Remember to follow up.',
+                        '%d form leads came in this month. Remember to follow up.',
                         $s['leads_30d'],
                         'webruno-crm'
                     ),
@@ -647,7 +646,7 @@ class Webruno_Dashboard {
                 'icon' => '📉',
                 'text' => sprintf(
                     /* translators: %d: percentage revenue dropped by */
-                    __('Revenue is down %d%% vs the prior 30 days — Webruno surfaces which customers stopped buying and why.', 'webruno-crm'),
+                    __('Revenue is down %d%% vs the prior 30 days. Check which customers have stopped buying.', 'webruno-crm'),
                     abs($s['revenue_trend_pct'])
                 ),
             ];
@@ -656,7 +655,7 @@ class Webruno_Dashboard {
         if ($s['has_woocommerce'] && $s['orders_30d'] === 0) {
             $recs[] = [
                 'icon' => '📊',
-                'text' => __('No orders synced yet — connect Webruno to see revenue trends and abandoned-cart recovery.', 'webruno-crm'),
+                'text' => __('No orders synced yet. Connect Webruno to see revenue trends.', 'webruno-crm'),
             ];
         }
 
@@ -686,135 +685,27 @@ class Webruno_Dashboard {
         <?php
     }
 
-    /* ---------------- Rendering: locked Pro automation preview ---------------- */
+    /* ---------------- Rendering: what is free, and where the paid services are ---------------- */
 
-    private static function render_pro_preview($s, $customers) {
-        if (!$s['has_woocommerce']) return;
-
-        if ($s['stale_customers'] >= 1) {
-            $badge_sub = sprintf(
-                /* translators: 1: currency+amount recoverable, 2: number of quiet customers */
-                esc_html__('Estimated %1$s recoverable across %2$d quiet customers, sent automatically — no manual follow-up needed.', 'webruno-crm'),
-                esc_html($s['currency'] . number_format_i18n($s['revenue_at_risk'], 0)),
-                (int) $s['stale_customers']
-            );
-            $meta = __('Auto win-back SMS/email — draft', 'webruno-crm');
-            $body = sprintf(
-                /* translators: %s: store name */
-                __('"Hi! We noticed it\'s been a while since your last order at %s. Here\'s 10%% off to welcome you back — just use code WELCOME10 at checkout."', 'webruno-crm'),
-                get_bloginfo('name')
-            );
-        } elseif ($s['top_customer'] && $s['top_customer']['orders'] >= 2) {
-            $badge_sub = sprintf(
-                /* translators: 1: customer name, 2: number of orders, 3: currency+amount lifetime value */
-                esc_html__('%1$s has ordered %2$d times worth %3$s — Pro auto-tags customers like this as VIP and alerts you the moment they order again.', 'webruno-crm'),
-                esc_html($s['top_customer']['name']),
-                (int) $s['top_customer']['orders'],
-                esc_html($s['currency'] . number_format_i18n($s['top_customer']['total'], 0))
-            );
-            $meta = __('Auto VIP alert — draft', 'webruno-crm');
-            $body = sprintf(
-                /* translators: 1: customer name, 2: ordinal order number (e.g. "3rd"), 3: currency+amount lifetime value */
-                __('"🎉 %1$s just placed their %2$s order — total lifetime value %3$s. Tagged as VIP automatically."', 'webruno-crm'),
-                $s['top_customer']['name'],
-                self::ordinal($s['top_customer']['orders']),
-                $s['currency'] . number_format_i18n($s['top_customer']['total'], 0)
-            );
-        } else {
-            $badge_sub = esc_html__('As soon as you have repeat or lapsed customers, Pro drafts and sends the follow-up automatically.', 'webruno-crm');
-            $meta = __('Automation preview', 'webruno-crm');
-            $body = __('"Hi! Thanks for your first order — here\'s 10% off your next one, valid for 30 days."', 'webruno-crm');
-        }
-        ?>
-        <div class="webruno-dash-pro">
-            <div class="webruno-dash-pro-badge"><?php esc_html_e('CRM Pro', 'webruno-crm'); ?></div>
-            <h3><?php esc_html_e('This is what automation would send right now', 'webruno-crm'); ?></h3>
-            <p class="webruno-dash-pro-sub"><?php echo wp_kses_post($badge_sub); ?></p>
-
-            <div class="webruno-dash-pro-locked">
-                <div class="webruno-dash-pro-message">
-                    <div class="webruno-dash-pro-message-meta"><?php echo esc_html($meta); ?></div>
-                    <div class="webruno-dash-pro-message-body"><?php echo esc_html($body); ?></div>
-                </div>
-                <div class="webruno-dash-pro-overlay">
-                    <a href="#webruno-dash-pricing" class="button button-primary">
-                        <?php esc_html_e('See pricing below', 'webruno-crm'); ?> ↓
-                    </a>
-                </div>
-            </div>
-        </div>
-        <?php
+    /** Public Webruno page for the server this site uses (webruno.ir or webruno.com). */
+    public static function site_url_for($path) {
+        $state = class_exists('Webruno_Region') ? Webruno_Region::get_state() : [];
+        $ir = isset($state['region']) && $state['region'] === 'ir';
+        return ($ir ? 'https://webruno.ir/' : 'https://webruno.com/') . $path;
     }
 
-    /* ---------------- Rendering: inline pricing (no external redirect) ---------------- */
-
-    /**
-     * Purchase decision happens right here, on the page that just built the
-     * desire -- sending people to an external pricing page loses momentum.
-     * Framing uses the site's own numbers (time/cost of doing this by hand)
-     * rather than generic feature bullets.
-     */
-    private static function render_pricing_inline($s) {
-        $weekly_minutes = 5 + (max(0, $s['total_customers']) * 3); // rough: 5 min baseline + 3 min/customer to manually review & message
-        $weekly_minutes = min($weekly_minutes, 120); // keep the estimate sane
-        if ($weekly_minutes >= 60) {
-            /* translators: %s: number of hours, e.g. "1.5 hr" */
-            $hours_label = sprintf(_x('%s hr', 'hours, e.g. 1.5 hr', 'webruno-crm'), number_format_i18n($weekly_minutes / 60, 1));
-        } else {
-            /* translators: %d: number of minutes */
-            $hours_label = sprintf(_x('%d min', 'minutes', 'webruno-crm'), $weekly_minutes);
-        }
+    private static function render_free_note() {
+        $ir = strpos(self::site_url_for(''), 'webruno.ir') !== false;
         ?>
         <div class="webruno-dash-pricing" id="webruno-dash-pricing">
-            <div class="webruno-dash-pricing-cols">
-                <div class="webruno-dash-pricing-col">
-                    <div class="webruno-dash-pricing-name"><?php esc_html_e('Free', 'webruno-crm'); ?></div>
-                    <div class="webruno-dash-pricing-price">£0</div>
-                    <ul class="webruno-dash-pricing-list">
-                        <li><?php esc_html_e('This dashboard — orders, customers, revenue', 'webruno-crm'); ?></li>
-                        <li><?php esc_html_e('Recommendations, updated live', 'webruno-crm'); ?></li>
-                        <li class="webruno-dash-pricing-no"><?php esc_html_e('No automated messages', 'webruno-crm'); ?></li>
-                        <li class="webruno-dash-pricing-no"><?php esc_html_e('No VIP tagging', 'webruno-crm'); ?></li>
-                    </ul>
-                    <div class="webruno-dash-pricing-current"><?php esc_html_e('Your current plan', 'webruno-crm'); ?></div>
-                </div>
-                <div class="webruno-dash-pricing-col webruno-dash-pricing-col-pro">
-                    <div class="webruno-dash-pricing-badge"><?php esc_html_e('Recommended', 'webruno-crm'); ?></div>
-                    <div class="webruno-dash-pricing-name"><?php esc_html_e('CRM Pro', 'webruno-crm'); ?></div>
-                    <div class="webruno-dash-pricing-price">£12<span>/mo</span></div>
-                    <ul class="webruno-dash-pricing-list">
-                        <li><?php esc_html_e('Everything in Free', 'webruno-crm'); ?></li>
-                        <li><strong><?php esc_html_e('Automatic win-back messages', 'webruno-crm'); ?></strong></li>
-                        <li><strong><?php esc_html_e('Automatic VIP tagging & alerts', 'webruno-crm'); ?></strong></li>
-                        <li><?php esc_html_e('Up to 5 connected sites', 'webruno-crm'); ?></li>
-                        <li><?php esc_html_e('Unlimited history', 'webruno-crm'); ?></li>
-                    </ul>
-                    <p class="webruno-dash-pricing-roi">
-                        <?php
-                        printf(
-                            /* translators: %s: estimated weekly time, e.g. "17 min" */
-                            esc_html__('Doing this by hand for your customer list takes about %s a week. Pro does it automatically, every week, for less than £3.', 'webruno-crm'),
-                            esc_html($hours_label)
-                        );
-                        ?>
-                    </p>
-                    <a href="https://webruno.com/crm-pricing" class="button button-primary button-hero webruno-dash-pricing-cta" target="_blank" rel="noopener noreferrer">
-                        <?php esc_html_e('Upgrade to CRM Pro', 'webruno-crm'); ?> ↗
-                    </a>
-                </div>
-            </div>
+            <h3><?php esc_html_e('This plugin is free', 'webruno-crm'); ?></h3>
+            <p><?php esc_html_e('Everything on this page is free to use, with no locked features.', 'webruno-crm'); ?></p>
+            <p><?php esc_html_e('Optional Webruno services are separate: managing your site with an AI assistant is free for 14 days and then needs a paid Webruno plan.', 'webruno-crm'); ?></p>
+            <?php if ($ir) : ?>
+                <p><?php esc_html_e('Webruno CRM plans start at 1,490,000 Toman per month.', 'webruno-crm'); ?></p>
+            <?php endif; ?>
+            <p><a href="<?php echo esc_url(self::site_url_for('plans')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See Webruno plans', 'webruno-crm'); ?> ↗</a></p>
         </div>
         <?php
-    }
-
-    private static function ordinal($n) {
-        $n = (int) $n;
-        if (in_array($n % 100, [11, 12, 13], true)) return $n . 'th';
-        switch ($n % 10) {
-            case 1: return $n . 'st';
-            case 2: return $n . 'nd';
-            case 3: return $n . 'rd';
-            default: return $n . 'th';
-        }
     }
 }
