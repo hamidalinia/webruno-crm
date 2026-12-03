@@ -77,6 +77,9 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
+= 1.1.1 =
+Security fix: content returned to AI assistants is now sanitised.
+
 = 1.1.0 =
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
