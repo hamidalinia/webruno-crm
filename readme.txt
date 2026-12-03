@@ -4,7 +4,7 @@ Tags: crm, mcp, ai, woocommerce, leads
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,10 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
 == Changelog ==
+
+= 1.1.1 =
+Security: content returned to AI assistants is now sanitised like content written by them.
+Fixed: contributors can list their own drafts.
 
 = 1.1.0 =
 * New: AI assistant access through MCP (Claude, ChatGPT, Claude Code, Cursor) with a "Connect to AI" page that shows your MCP address and setup steps
