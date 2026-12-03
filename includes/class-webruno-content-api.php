@@ -412,8 +412,37 @@ class Webruno_Content_API {
     private static function readable_statuses($pt) {
         $s = ['publish'];
         if (current_user_can($pt->cap->read_private_posts)) $s[] = 'private';
-        if (current_user_can($pt->cap->edit_others_posts)) { $s[] = 'draft'; $s[] = 'pending'; $s[] = 'future'; }
+        if (current_user_can($pt->cap->edit_others_posts)) {
+            $s[] = 'draft';
+            $s[] = 'pending';
+            $s[] = 'future';
+        } elseif (get_current_user_id() > 0 && current_user_can($pt->cap->edit_posts)) {
+            // own drafts only: list_query() limits these two statuses to the connected user's items
+            $s[] = 'draft';
+            $s[] = 'pending';
+        }
         return $s;
+    }
+
+    /** WP_Query for a list route. Without edit_others_posts, drafts and pending items of other authors are excluded in SQL. */
+    private static function list_query(array $args, $pt) {
+        if (current_user_can($pt->cap->edit_others_posts)) return new WP_Query($args);
+        $uid = get_current_user_id();
+        $own_only = function ($where) use ($uid) {
+            global $wpdb;
+            return $where . $wpdb->prepare(" AND ({$wpdb->posts}.post_status NOT IN ('draft', 'pending') OR {$wpdb->posts}.post_author = %d)", $uid);
+        };
+        add_filter('posts_where', $own_only);
+        $query = new WP_Query($args);
+        remove_filter('posts_where', $own_only);
+        return $query;
+    }
+
+    /** Second check per row, in case another plugin rewrote the query. */
+    private static function others_draft($p, $pt) {
+        return in_array($p->post_status, ['draft', 'pending'], true)
+            && (int) $p->post_author !== get_current_user_id()
+            && !current_user_can($pt->cap->edit_others_posts);
     }
 
     private static function page_result(array $items, $total, $page, $per) {
@@ -427,10 +456,10 @@ class Webruno_Content_API {
         return [
             'id' => (int) $p->ID, 'type' => $p->post_type, 'status' => $p->post_status,
             'title' => wp_strip_all_tags($p->post_title), 'slug' => $p->post_name,
-            'excerpt' => $hidden ? '' : wp_trim_words(wp_strip_all_tags(strip_shortcodes($src)), 55),
+            'excerpt' => $hidden ? '' : wp_trim_words(wp_strip_all_tags(strip_shortcodes(self::sanitize_html($src))), 55),
             'password_protected' => (bool) ($p->post_password !== ''),
             'date_gmt' => self::iso($p->post_date_gmt), 'modified_gmt' => self::modified_iso($p),
-            'author' => $author ? $author->display_name : null,
+            'author' => $author ? self::plain($author->display_name) : null,
             'parent' => (int) $p->post_parent,
             'permalink' => get_permalink($p),
             'edit_url' => get_edit_post_link($p->ID, 'raw'),
@@ -444,7 +473,7 @@ class Webruno_Content_API {
         foreach ($keys as $k) {
             if (is_string($k) && $k !== '' && metadata_exists('post', $id, $k)) {
                 $v = get_post_meta($id, $k, true);
-                $out[$k] = is_scalar($v) ? (string) $v : null;
+                $out[$k] = is_scalar($v) ? self::sanitize_html($v) : null;
             }
         }
         return (object) $out;
@@ -467,7 +496,7 @@ class Webruno_Content_API {
                 'timezone' => function_exists('wp_timezone_string') ? wp_timezone_string() : (string) get_option('timezone_string'),
                 'woocommerce' => class_exists('WooCommerce') ? ['active' => true, 'version' => defined('WC_VERSION') ? WC_VERSION : ''] : ['active' => false],
                 'published' => ['posts' => (int) $posts->publish, 'pages' => (int) $pages->publish],
-                'connected_user' => ['id' => (int) $user->ID, 'name' => $user->display_name, 'roles' => array_values((array) $user->roles)],
+                'connected_user' => ['id' => (int) $user->ID, 'name' => self::plain($user->display_name), 'roles' => array_values((array) $user->roles)],
                 'content_access' => ['read' => true, 'write' => (self::WRITE_AVAILABLE && get_option(self::OPT_WRITE, '0') === '1')],
             ];
         });
@@ -493,11 +522,11 @@ class Webruno_Content_API {
                      'orderby' => 'modified', 'order' => 'DESC', 'ignore_sticky_posts' => true];
             $s = self::search_term($q);
             if ($s !== '') $args['s'] = $s;
-            $query = new WP_Query($args);
+            $query = self::list_query($args, $pt);
 
             $items = [];
             foreach ($query->posts as $p) {
-                if (!current_user_can('read_post', $p->ID)) continue; // belt and braces
+                if (!current_user_can('read_post', $p->ID) || self::others_draft($p, $pt)) continue; // belt and braces
                 $items[] = self::post_summary($p);
             }
             return self::page_result($items, $query->found_posts, $page, $per);
@@ -516,14 +545,16 @@ class Webruno_Content_API {
             $out = self::post_summary($p);
             $hidden = post_password_required($p) && !current_user_can('edit_post', $id);
             $max = (int) apply_filters('webruno_crm_content_max_chars', 200000);
-            $content = $hidden ? '' : (string) $p->post_content;
+            $raw = $hidden ? '' : (string) $p->post_content;
+            $content = self::sanitize_html($raw, in_array($p->post_type, self::TYPES_BLOCK, true));
+            $out['content_filtered'] = $content !== $raw; // true: the stored markup differs from what is shown here
             $out['content'] = mb_substr($content, 0, $max);
             $out['content_truncated'] = mb_strlen($content) > $max;
             $out['categories'] = [];
             $out['tags'] = [];
             if ($p->post_type === 'post') {
-                foreach ((array) wp_get_post_terms($id, 'category') as $t) { if (!is_wp_error($t)) $out['categories'][] = ['id' => (int) $t->term_id, 'name' => $t->name]; }
-                foreach ((array) wp_get_post_terms($id, 'post_tag') as $t) { if (!is_wp_error($t)) $out['tags'][] = ['id' => (int) $t->term_id, 'name' => $t->name]; }
+                foreach ((array) wp_get_post_terms($id, 'category') as $t) { if (!is_wp_error($t)) $out['categories'][] = ['id' => (int) $t->term_id, 'name' => self::plain($t->name)]; }
+                foreach ((array) wp_get_post_terms($id, 'post_tag') as $t) { if (!is_wp_error($t)) $out['tags'][] = ['id' => (int) $t->term_id, 'name' => self::plain($t->name)]; }
             }
             $out['meta'] = self::allowed_meta($id);
             return $out;
@@ -549,7 +580,7 @@ class Webruno_Content_API {
 
             $items = [];
             foreach ($terms as $t) {
-                $items[] = ['id' => (int) $t->term_id, 'name' => $t->name, 'slug' => $t->slug, 'taxonomy' => $t->taxonomy,
+                $items[] = ['id' => (int) $t->term_id, 'name' => self::plain($t->name), 'slug' => $t->slug, 'taxonomy' => $t->taxonomy,
                             'parent' => (int) $t->parent, 'count' => (int) $t->count, 'description' => wp_strip_all_tags($t->description),
                             'version' => self::term_version($t)]; // needed as expected_version to rename or delete the term
             }
@@ -597,11 +628,11 @@ class Webruno_Content_API {
 
     private static function product_summary($p, $product) {
         $cats = [];
-        foreach ((array) wp_get_post_terms($p->ID, 'product_cat') as $t) { if (!is_wp_error($t)) $cats[] = ['id' => (int) $t->term_id, 'name' => $t->name]; }
+        foreach ((array) wp_get_post_terms($p->ID, 'product_cat') as $t) { if (!is_wp_error($t)) $cats[] = ['id' => (int) $t->term_id, 'name' => self::plain($t->name)]; }
         $img = $product->get_image_id();
         return [
             'id' => (int) $p->ID, 'name' => wp_strip_all_tags($product->get_name()), 'slug' => $p->post_name,
-            'type' => $product->get_type(), 'status' => $p->post_status, 'sku' => (string) $product->get_sku(),
+            'type' => $product->get_type(), 'status' => $p->post_status, 'sku' => self::plain($product->get_sku()),
             'price' => (string) $product->get_price(), 'regular_price' => (string) $product->get_regular_price(),
             'sale_price' => (string) $product->get_sale_price(), 'on_sale' => (bool) $product->is_on_sale(),
             'stock_status' => (string) $product->get_stock_status(), 'manage_stock' => (bool) $product->get_manage_stock(),
@@ -630,11 +661,11 @@ class Webruno_Content_API {
                      'orderby' => 'modified', 'order' => 'DESC'];
             $s = self::search_term($q);
             if ($s !== '') $args['s'] = $s;
-            $query = new WP_Query($args);
+            $query = self::list_query($args, $pt);
 
             $items = [];
             foreach ($query->posts as $p) {
-                if (!current_user_can('read_post', $p->ID)) continue;
+                if (!current_user_can('read_post', $p->ID) || self::others_draft($p, $pt)) continue;
                 $product = wc_get_product($p->ID);
                 if ($product) $items[] = self::product_summary($p, $product);
             }
@@ -655,12 +686,12 @@ class Webruno_Content_API {
             if (!$product) return self::err('webruno_not_found', 404, __('Not found.', 'webruno-crm'));
 
             $out = self::product_summary($p, $product);
-            $out['short_description'] = wp_kses_post($product->get_short_description());
-            $out['description'] = wp_kses_post($product->get_description());
+            $out['short_description'] = self::sanitize_html($product->get_short_description());
+            $out['description'] = self::sanitize_html($product->get_description());
             $attrs = [];
             foreach ($product->get_attributes() as $key => $attr) {
                 if (is_object($attr) && method_exists($attr, 'get_visible') && !$attr->get_visible()) continue;
-                $attrs[] = ['name' => wc_attribute_label($key), 'value' => $product->get_attribute($key)];
+                $attrs[] = ['name' => self::plain(wc_attribute_label($key)), 'value' => self::plain($product->get_attribute($key))];
             }
             $out['attributes'] = $attrs;
             $out['variations'] = method_exists($product, 'get_children') ? count((array) $product->get_children()) : 0;
@@ -690,13 +721,38 @@ class Webruno_Content_API {
         return (int) apply_filters('webruno_crm_content_max_chars', 200000);
     }
 
-    /** Output filter for everything Webruno writes: no scripts, no iframes, even for administrators. Gutenberg block comments survive. */
-    private static function clean_content($content) {
-        // wp_kses_post() removes the tags but keeps what was inside them as visible text ("alert(1)"). Drop those elements whole first.
-        $content = preg_replace('#<(script|style|iframe|object|embed|noscript)\b[^>]*>.*?</\1\s*>#is', '', (string) $content);
+    /**
+     * The one HTML filter for content, used both when the assistant writes and when it reads, so that both sides share the same
+     * allowlist: no scripts, no iframes, even for administrators. Gutenberg block comments survive.
+     * With $block (header, footer, block navigation) inline SVG icons (social links, logos) survive too.
+     */
+    private static function sanitize_html($content, $block = false) {
+        // wp_kses() removes the tags but keeps what was inside them as visible text ("alert(1)"). Drop those elements whole first.
+        $content = preg_replace('#<(script|style|iframe|object|embed|noscript)\\b[^>]*>.*?</\\1\\s*>#is', '', (string) $content);
         // an unclosed opener would still leave its payload behind: remove it up to the end
-        $content = preg_replace('#<(script|style|iframe|object|embed|noscript)\b.*$#is', '', (string) $content);
-        return wp_kses_post((string) $content);
+        $content = preg_replace('#<(script|style|iframe|object|embed|noscript)\\b.*$#is', '', (string) $content);
+        $allowed = wp_kses_allowed_html('post');
+        if ($block) {
+            $svg_attrs = ['class' => true, 'id' => true, 'viewbox' => true, 'width' => true, 'height' => true, 'fill' => true, 'stroke' => true,
+                'd' => true, 'points' => true, 'x' => true, 'y' => true, 'cx' => true, 'cy' => true, 'r' => true, 'rx' => true, 'ry' => true,
+                'x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'transform' => true, 'xmlns' => true, 'role' => true,
+                'aria-hidden' => true, 'aria-label' => true, 'focusable' => true, 'fill-rule' => true, 'clip-rule' => true,
+                'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true, 'opacity' => true];
+            foreach (['svg', 'g', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'title'] as $tag) $allowed[$tag] = $svg_attrs;
+        }
+        return wp_kses((string) $content, $allowed);
+    }
+
+    /** Names, labels and other one-line values sent to the assistant carry no markup. Values without "<" are returned unchanged. */
+    private static function plain($value) {
+        $value = (string) $value;
+        return strpos($value, '<') === false ? $value : wp_strip_all_tags($value);
+    }
+
+    private static function plain_menu_rows(array $rows) {
+        foreach ($rows as &$row) $row['url'] = esc_url_raw($row['url']);
+        unset($row);
+        return $rows;
     }
 
     private static function block_count($content) {
@@ -714,7 +770,7 @@ class Webruno_Content_API {
         }
         if (array_key_exists('content', $data)) {
             if (!is_string($data['content']) || mb_strlen($data['content']) > self::max_chars()) return self::err('webruno_too_large', 413, __('content must be text within the size limit.', 'webruno-crm'));
-            $out['post_content'] = $block ? self::clean_block_content($data['content']) : self::clean_content($data['content']);
+            $out['post_content'] = self::sanitize_html($data['content'], $block);
         }
         if (array_key_exists('excerpt', $data)) {
             if (!is_string($data['excerpt']) || mb_strlen($data['excerpt']) > 1000) return self::err('webruno_bad_request', 400, __('excerpt must be text of at most 1000 characters.', 'webruno-crm'));
@@ -888,7 +944,7 @@ class Webruno_Content_API {
                 $a = get_userdata((int) $r->post_author);
                 $items[] = [
                     'id' => (int) $r->ID, 'date_gmt' => self::iso($r->post_date_gmt),
-                    'author' => $a ? $a->display_name : null, 'title' => wp_strip_all_tags($r->post_title),
+                    'author' => $a ? self::plain($a->display_name) : null, 'title' => wp_strip_all_tags($r->post_title),
                     'content_chars' => mb_strlen((string) $r->post_content), 'autosave' => (bool) wp_is_post_autosave($r),
                 ];
             }
@@ -935,7 +991,7 @@ class Webruno_Content_API {
 
     private static function term_row($t, array $extra = []) {
         return array_merge([
-            'id' => (int) $t->term_id, 'name' => $t->name, 'slug' => $t->slug, 'taxonomy' => $t->taxonomy,
+            'id' => (int) $t->term_id, 'name' => self::plain($t->name), 'slug' => $t->slug, 'taxonomy' => $t->taxonomy,
             'parent' => (int) $t->parent, 'count' => (int) $t->count, 'description' => wp_strip_all_tags($t->description),
             'version' => self::term_version($t),
         ], $extra);
@@ -1095,8 +1151,8 @@ class Webruno_Content_API {
         if ($p->post_type !== 'post') return [];
         $cats = [];
         $tags = [];
-        foreach ((array) wp_get_post_terms($p->ID, 'category') as $t) { if (!is_wp_error($t)) $cats[] = ['id' => (int) $t->term_id, 'name' => $t->name]; }
-        foreach ((array) wp_get_post_terms($p->ID, 'post_tag') as $t) { if (!is_wp_error($t)) $tags[] = ['id' => (int) $t->term_id, 'name' => $t->name]; }
+        foreach ((array) wp_get_post_terms($p->ID, 'category') as $t) { if (!is_wp_error($t)) $cats[] = ['id' => (int) $t->term_id, 'name' => self::plain($t->name)]; }
+        foreach ((array) wp_get_post_terms($p->ID, 'post_tag') as $t) { if (!is_wp_error($t)) $tags[] = ['id' => (int) $t->term_id, 'name' => self::plain($t->name)]; }
         return ['categories' => $cats, 'tags' => $tags];
     }
 
@@ -1170,7 +1226,7 @@ class Webruno_Content_API {
         foreach (['description' => self::max_chars(), 'short_description' => 5000] as $k => $max) {
             if (!array_key_exists($k, $data)) continue;
             if (!is_string($data[$k]) || mb_strlen($data[$k]) > $max) return self::err('webruno_too_large', 413, __('description and short_description must be text within the size limit.', 'webruno-crm'));
-            $out[$k] = self::clean_content($data[$k]);
+            $out[$k] = self::sanitize_html($data[$k]);
         }
         foreach (['regular_price', 'sale_price'] as $k) {
             if (!array_key_exists($k, $data)) continue;
@@ -1224,8 +1280,8 @@ class Webruno_Content_API {
         $product = $p ? wc_get_product($p->ID) : null;
         if (!$p || !$product) return [];
         $out = self::product_summary($p, $product);
-        $out['short_description'] = wp_kses_post($product->get_short_description());
-        $out['description'] = wp_kses_post($product->get_description());
+        $out['short_description'] = self::sanitize_html($product->get_short_description());
+        $out['description'] = self::sanitize_html($product->get_description());
         return array_merge($out, self::variable_extras($product));
     }
 
@@ -1474,9 +1530,9 @@ class Webruno_Content_API {
     private static function variation_row($v, array $labels) {
         $post = get_post($v->get_id());
         $attrs = [];
-        foreach ((array) $v->get_attributes('edit') as $k => $val) $attrs[isset($labels[$k]) ? $labels[$k] : (string) $k] = (string) $val;
+        foreach ((array) $v->get_attributes('edit') as $k => $val) $attrs[self::plain(isset($labels[$k]) ? $labels[$k] : $k)] = self::plain($val);
         return [
-            'id' => (int) $v->get_id(), 'attributes' => $attrs, 'sku' => (string) $v->get_sku('edit'),
+            'id' => (int) $v->get_id(), 'attributes' => $attrs, 'sku' => self::plain($v->get_sku('edit')),
             'regular_price' => (string) $v->get_regular_price('edit'), 'sale_price' => (string) $v->get_sale_price('edit'),
             'price' => (string) $v->get_price(), 'on_sale' => (bool) $v->is_on_sale(),
             'manage_stock' => (bool) $v->get_manage_stock('edit'),
@@ -1499,7 +1555,13 @@ class Webruno_Content_API {
 
     /** Extra fields of a product read/write result: its own attributes, and for a variable product its variations. */
     private static function variable_extras($product) {
-        $out = ['attribute_specs' => self::attr_specs($product)];
+        $specs = self::attr_specs($product);
+        foreach ($specs as &$spec) {
+            $spec['name'] = self::plain($spec['name']);
+            foreach ($spec['options'] as $i => $option) $spec['options'][$i] = self::plain($option);
+        }
+        unset($spec);
+        $out = ['attribute_specs' => $specs];
         if ($product->is_type('variable')) $out['variation_items'] = self::variation_rows($product);
         return $out;
     }
@@ -1779,7 +1841,7 @@ class Webruno_Content_API {
             if (is_wp_error($ok)) return $ok;
             $res = wp_delete_nav_menu((int) $menu->term_id);
             if (is_wp_error($res) || !$res) return self::err('webruno_error', 500, __('Could not delete the menu.', 'webruno-crm'));
-            return ['deleted' => true, 'id' => (int) $menu->term_id, 'name' => $menu->name, 'previous_items' => $cur];
+            return ['deleted' => true, 'id' => (int) $menu->term_id, 'name' => self::plain($menu->name), 'previous_items' => self::plain_menu_rows($cur)];
         });
     }
 
@@ -1792,20 +1854,6 @@ class Webruno_Content_API {
     private static function theme_caps_error() {
         if (!current_user_can('edit_theme_options')) return self::err('webruno_forbidden', 403, __('The connected WordPress user may not change menus or theme parts.', 'webruno-crm'));
         return true;
-    }
-
-    /** Block markup (header, footer, navigation): like clean_content(), but inline SVG icons (social links, logos) survive. */
-    private static function clean_block_content($content) {
-        $content = preg_replace('#<(script|style|iframe|object|embed|noscript)\b[^>]*>.*?</\1\s*>#is', '', (string) $content);
-        $content = preg_replace('#<(script|style|iframe|object|embed|noscript)\b.*$#is', '', (string) $content);
-        $allowed = wp_kses_allowed_html('post');
-        $svg_attrs = ['class' => true, 'id' => true, 'viewbox' => true, 'width' => true, 'height' => true, 'fill' => true, 'stroke' => true,
-            'd' => true, 'points' => true, 'x' => true, 'y' => true, 'cx' => true, 'cy' => true, 'r' => true, 'rx' => true, 'ry' => true,
-            'x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'transform' => true, 'xmlns' => true, 'role' => true,
-            'aria-hidden' => true, 'aria-label' => true, 'focusable' => true, 'fill-rule' => true, 'clip-rule' => true,
-            'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true, 'opacity' => true];
-        foreach (['svg', 'g', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'title'] as $tag) $allowed[$tag] = $svg_attrs;
-        return wp_kses((string) $content, $allowed);
     }
 
     private static function menu_item_row($it) {
@@ -1953,7 +2001,7 @@ class Webruno_Content_API {
 
     private static function menu_result($menu, array $extra = []) {
         $rows = self::menu_items_of((int) $menu->term_id);
-        return array_merge(['id' => (int) $menu->term_id, 'name' => $menu->name, 'items' => $rows, 'items_hash' => self::menu_hash($rows)], $extra);
+        return array_merge(['id' => (int) $menu->term_id, 'name' => self::plain($menu->name), 'items' => self::plain_menu_rows($rows), 'items_hash' => self::menu_hash($rows)], $extra);
     }
 
     public static function route_menus($request) {
@@ -1965,8 +2013,8 @@ class Webruno_Content_API {
             $menus = [];
             foreach (wp_get_nav_menus() as $m) {
                 $where = [];
-                foreach ((array) $locs as $loc => $mid) { if ((int) $mid === (int) $m->term_id) $where[] = isset($reg[$loc]) ? $reg[$loc] : $loc; }
-                $menus[] = ['id' => (int) $m->term_id, 'name' => $m->name, 'slug' => $m->slug, 'item_count' => (int) $m->count, 'locations' => $where];
+                foreach ((array) $locs as $loc => $mid) { if ((int) $mid === (int) $m->term_id) $where[] = self::plain(isset($reg[$loc]) ? $reg[$loc] : $loc); }
+                $menus[] = ['id' => (int) $m->term_id, 'name' => self::plain($m->name), 'slug' => $m->slug, 'item_count' => (int) $m->count, 'locations' => $where];
             }
             $navs = [];
             foreach (get_posts(['post_type' => 'wp_navigation', 'post_status' => ['publish', 'draft'], 'numberposts' => 50, 'orderby' => 'title', 'order' => 'ASC']) as $n) {
