@@ -1,6 +1,6 @@
 === Webruno CRM ===
 Contributors: glboy
-Tags: crm, mcp, ai, woocommerce, leads
+Tags: ai-agent, chatbot, crm, woocommerce, mcp
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -8,26 +8,44 @@ Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sync leads and orders to Webruno CRM, add a free AI support chat to your site with your own AI key, and let an AI assistant (Claude, ChatGPT, Cursor) manage your content through MCP.
+Free AI support agent with your own Gemini or OpenAI key, AI site management through MCP (Claude, ChatGPT), and CRM sync with Webruno.
 
 == Description ==
 
-Webruno CRM connects your WordPress site to your Webruno account so you can:
+Webruno CRM puts AI agents to work on your WordPress site. The plugin is free and none of its features are locked.
 
-* See a quick summary of synced leads, orders, and posts in wp-admin
-* Automatically sync WooCommerce orders (if WooCommerce is active)
-* Automatically capture Contact Form 7 / WPForms submissions as leads
-* Optionally sync new posts and user registrations
-* Open the full CRM panel on webruno.com or webruno.ir in one click
-* Receive status updates back from Webruno via a secure webhook
-* Add a free AI support chat to your site. Bring your own Gemini, OpenAI or OpenAI-compatible key; it answers from your public content and the business info you write, can check a WooCommerce order after the visitor gives the order number and billing email, and passes people to you as leads
-* Connect an AI assistant to your site through MCP: it can read your posts, pages, media and WooCommerce products and, only if you allow it, create and edit content
+= 1. Support Agent: a free AI chat for your visitors =
 
-All sync sources are optional and off by default except leads and orders. The plugin is free and none of its features are locked. It works together with a Webruno account, and some Webruno services are paid: CRM sync needs a free account, and managing your site with an AI assistant (MCP) is free for a 14-day trial, after which it needs a paid Webruno plan. Plans and prices are on webruno.com/plans and webruno.ir/plans.
+* Runs on your own site. You paste your own Gemini, OpenAI or OpenAI-compatible key, so you pay your AI provider directly.
+* Answers from your public posts, pages and products and from the business info you write (hours, shipping, returns, prices, tone).
+* Checks a WooCommerce order only after the visitor gives the order number and the billing email. Only status, date, items and total are shared.
+* Hands people to you: the "Talk to a human" form emails the site admin and creates a lead in your Webruno CRM.
+* Protects your bill and your site: a daily message limit, per-visitor rate limits and a clear "AI assistant" notice for visitors.
+* Works left to right and right to left.
 
-= Support Agent (free chat for your visitors) =
+= 2. Smart site management with your own AI assistant (MCP) =
 
-Open Webruno CRM > Support Agent, choose Gemini, OpenAI or a custom OpenAI-compatible address, paste your API key (stored encrypted), write your business info and switch it on. A chat button then appears on your site. A daily message limit protects your AI bill. Visitors can leave their contact for a human; it is emailed to the site admin and, if the site is connected, sent to your Webruno CRM as a lead. A Webruno account is not required for the chat itself.
+Connect Claude, ChatGPT, Claude Code or Cursor to your site and manage it by chatting: read your posts, pages, media and WooCommerce products and, only if you allow it, create and edit content, products, menus and block-theme header and footer.
+
+* Reading and editing are two separate switches, both off by default.
+* New items are always drafts. Publishing, trashing or changing live content needs your confirmation in the chat.
+* Before a change the plugin keeps a revision you can restore. Permanent deletion is refused unless you explicitly confirm.
+* The AI works with the permissions of the WordPress user who connected the site, never more.
+
+= 3. CRM sync with Webruno =
+
+* Leads from Contact Form 7 and WPForms, and from the Support Agent
+* WooCommerce orders (optional), new posts and user registrations (optional)
+* A summary of leads, orders and posts in wp-admin and one-click access to the full CRM on webruno.com or webruno.ir
+* Status updates back from Webruno through a secure webhook
+
+Everything above is free. A free Webruno account is needed for CRM sync. Managing your site with an AI assistant (MCP) is free for a 14-day trial, after which it needs a paid Webruno plan. Webruno also offers further AI agents (for example for sales, SEO and content) in your Webruno account as optional paid services. Plans and prices are on webruno.com/plans and webruno.ir/plans. Your site and the Support Agent keep working without any of them.
+
+= Set up the Support Agent =
+
+1. Open Webruno CRM > Support Agent.
+2. Choose Gemini, OpenAI or a custom OpenAI-compatible address and paste your API key (stored encrypted). Set a spending limit in your AI provider account.
+3. Write your business info, set the daily message limit and switch the agent on.
 
 = Connect to an AI assistant (MCP) =
 
@@ -53,7 +71,16 @@ What the AI can do (only after you switch editing on): create drafts and edit po
 == Frequently Asked Questions ==
 
 = Do I need a Webruno account? =
-Yes, a free account is required to receive synced data and use the full CRM panel.
+Not for the Support Agent chat: it works with only your own AI key. A free Webruno account is needed for CRM sync, the full CRM panel and MCP site management.
+
+= Who pays for the Support Agent's AI answers? =
+You do, directly to the AI provider whose key you paste (Google Gemini, OpenAI or your custom address). Set a spending limit there, and use the daily message limit in the plugin.
+
+= Can the Support Agent see everything on my site? =
+No. It sees only public published posts, pages and products that match the visitor's question, the business info you wrote, and, after the visitor gives the order number and billing email, the status, date, items and total of that one order. It never sees admin data, other orders, addresses or phone numbers.
+
+= Does the Support Agent need WooCommerce? =
+No. Order checks appear only when WooCommerce is active and you switch them on.
 
 = Does this require WooCommerce? =
 No. WooCommerce order sync is optional and only activates if WooCommerce is already installed.
@@ -95,6 +122,8 @@ New: connect an AI assistant to your site through MCP. Both access switches are 
 == Changelog ==
 
 = 1.2.0 =
+* Plugin now centres on AI agents: the new Support Agent and smart site management through MCP
+* Fixed: installing a second copy of the plugin no longer causes a fatal error; a notice is shown instead
 * New: Support Agent, a free AI chat widget that runs on your site with your own Gemini, OpenAI or OpenAI-compatible key
 * Answers come from public posts, pages and products and the business info you write; order status is shared only after the visitor gives the order number and billing email
 * Rate limits per visitor, a daily message limit, a "talk to a human" form that creates a lead

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Webruno CRM
  * Plugin URI: https://webruno.com
- * Description: Connect your site to Webruno CRM — sync orders, leads, posts, and users, and manage your CRM panel right inside wp-admin.
+ * Description: Free AI support agent for your site (bring your own key), AI site management through MCP, and CRM sync with Webruno.
  * Version: 1.2.0
  * Author: Hamid Alinia - idehweb
  * Author URI: https://idehweb.com
@@ -14,6 +14,14 @@
  */
 
 if (!defined('ABSPATH')) exit;
+
+// Two copies of this plugin (for example an old folder left behind) must never both load: that would be a fatal error.
+if (defined('WEBRUNO_CRM_VERSION')) {
+    add_action('admin_notices', function () {
+        echo '<div class="notice notice-warning"><p>' . esc_html__('Webruno CRM is installed twice. Only the first copy is running; deactivate and delete the extra one.', 'webruno-crm') . '</p></div>';
+    });
+    return;
+}
 
 define('WEBRUNO_CRM_VERSION', '1.2.0');
 define('WEBRUNO_CRM_DIR', plugin_dir_path(__FILE__));
