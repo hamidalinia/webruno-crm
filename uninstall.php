@@ -24,6 +24,12 @@ delete_option('webruno_crm_content_db_ver');
 delete_option('webruno_crm_content_last_reject');
 wp_clear_scheduled_hook('webruno_crm_prune_content_tables');
 
+// Support agent (settings, encrypted AI key, counters)
+foreach (['enabled', 'orders', 'provider', 'model', 'endpoint', 'key', 'name', 'greeting', 'instructions', 'daily_cap', 'last_error'] as $webruno_agent_opt) {
+    delete_option('webruno_agent_' . $webruno_agent_opt);
+}
+delete_transient('webruno_agent_day_' . gmdate('Ymd'));
+
 // Data kept by the CRM dashboard and by AI edits (snapshots), temporary values and per-user notice flags.
 delete_option('webruno_crm_customer_meta');
 delete_option('webruno_crm_menu_snapshots');

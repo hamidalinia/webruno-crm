@@ -4,11 +4,11 @@ Tags: crm, mcp, ai, woocommerce, leads
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sync leads and orders to Webruno CRM and let an AI assistant (Claude, ChatGPT, Cursor) read and manage your content through MCP.
+Sync leads and orders to Webruno CRM, add a free AI support chat to your site with your own AI key, and let an AI assistant (Claude, ChatGPT, Cursor) manage your content through MCP.
 
 == Description ==
 
@@ -20,9 +20,14 @@ Webruno CRM connects your WordPress site to your Webruno account so you can:
 * Optionally sync new posts and user registrations
 * Open the full CRM panel on webruno.com or webruno.ir in one click
 * Receive status updates back from Webruno via a secure webhook
+* Add a free AI support chat to your site. Bring your own Gemini, OpenAI or OpenAI-compatible key; it answers from your public content and the business info you write, can check a WooCommerce order after the visitor gives the order number and billing email, and passes people to you as leads
 * Connect an AI assistant to your site through MCP: it can read your posts, pages, media and WooCommerce products and, only if you allow it, create and edit content
 
 All sync sources are optional and off by default except leads and orders. The plugin is free and none of its features are locked. It works together with a Webruno account, and some Webruno services are paid: CRM sync needs a free account, and managing your site with an AI assistant (MCP) is free for a 14-day trial, after which it needs a paid Webruno plan. Plans and prices are on webruno.com/plans and webruno.ir/plans.
+
+= Support Agent (free chat for your visitors) =
+
+Open Webruno CRM > Support Agent, choose Gemini, OpenAI or a custom OpenAI-compatible address, paste your API key (stored encrypted), write your business info and switch it on. A chat button then appears on your site. A daily message limit protects your AI bill. Visitors can leave their contact for a human; it is emailed to the site admin and, if the site is connected, sent to your Webruno CRM as a lead. A Webruno account is not required for the chat itself.
 
 = Connect to an AI assistant (MCP) =
 
@@ -72,10 +77,14 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 * What is sent: order details (WooCommerce orders, if enabled), form submissions from Contact Form 7 / WPForms (if enabled), published post titles/links/excerpts (if enabled), new user names/emails (if enabled), and — only when you manually click "Start Export" on the Bulk Sync page — your existing published posts and WooCommerce products, sent in batches.
 * Why: to deliver that data into your own Webruno CRM account for you to view and act on.
 * The plugin also makes a periodic read-only request to fetch a summary count (leads/orders/posts) for display in wp-admin, and opens the full CRM in a new browser tab/window when you click "Open full CRM on Webruno" (no data is exchanged via that link beyond your site ID).
+* Support Agent: when you switch it on with your own key, each chat message a visitor types, the recent messages of that chat, your business info and the public site content (and, if the visitor verifies an order, its status, date, items and total) are sent to the AI provider you picked: Google Gemini (https://policies.google.com/privacy), OpenAI (https://openai.com/policies/privacy-policy) or the custom address you entered. Nothing is sent while it is off. The key is stored encrypted on your site.
 * AI assistants (MCP): if you switch on "read content" and connect an AI app to your Webruno MCP address, the Webruno server sends signed requests to your site's REST API and passes the requested content (posts, pages, media, categories, WooCommerce products and, if you allow editing, your edits) to the AI app you connected, which is a third-party service under its own terms (for example Anthropic's Claude or OpenAI's ChatGPT). Nothing is exposed while both switches are off. Requests are signed, time-limited and cannot be replayed.
 * Service: Webruno (webruno.com / webruno.ir), operated by Idehweb. Terms of Service: https://webruno.com/terms — Privacy Policy: https://webruno.com/privacy
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New: free Support Agent chat. It is off until you add your own AI key and switch it on.
 
 = 1.1.1 =
 Security fix: content returned to AI assistants is now sanitised.
@@ -84,6 +93,12 @@ Security fix: content returned to AI assistants is now sanitised.
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: Support Agent, a free AI chat widget that runs on your site with your own Gemini, OpenAI or OpenAI-compatible key
+* Answers come from public posts, pages and products and the business info you write; order status is shared only after the visitor gives the order number and billing email
+* Rate limits per visitor, a daily message limit, a "talk to a human" form that creates a lead
+
 
 = 1.1.1 =
 Security: content returned to AI assistants is now sanitised like content written by them.

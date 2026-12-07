@@ -1,0 +1,25 @@
+.wra-root{position:fixed;inset-inline-end:20px;inset-block-end:20px;z-index:99999;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;color:#1d2327}
+.wra-root *{box-sizing:border-box}
+.wra-btn{width:56px;height:56px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.wra-btn:hover,.wra-btn:focus{background:#1d4ed8}
+.wra-box{width:340px;max-width:calc(100vw - 24px);height:480px;max-height:calc(100vh - 40px);background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.wra-box[hidden],.wra-btn[hidden],.wra-panel[hidden],.wra-chat[hidden]{display:none}
+.wra-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#2563eb;color:#fff}
+.wra-x{background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
+.wra-note{font-size:11px;color:#646970;padding:4px 14px;background:#f6f7f7;border-bottom:1px solid #e5e7eb}
+.wra-chat{display:flex;flex-direction:column;flex:1;min-height:0}
+.wra-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.wra-msg{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.wra-assistant{background:#f0f2f5;align-self:flex-start}
+.wra-user{background:#2563eb;color:#fff;align-self:flex-end}
+.wra-row{display:flex;gap:6px;padding:8px;border-top:1px solid #e5e7eb}
+.wra-row input,.wra-panel input,.wra-panel textarea{flex:1;width:100%;padding:8px 10px;border:1px solid #c3c4c7;border-radius:8px;font:inherit;color:inherit;background:#fff}
+.wra-send{padding:8px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:inherit;cursor:pointer}
+.wra-send:disabled{opacity:.6;cursor:default}
+.wra-links{display:flex;gap:12px;padding:0 12px 8px}
+.wra-link{background:none;border:0;color:#2563eb;font:inherit;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+.wra-panel{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1;overflow-y:auto}
+.wra-panel .wra-link{align-self:flex-start}
+.wra-ptitle{font-weight:600}
+.wra-trap{position:absolute!important;inset-inline-start:-9999px;width:1px!important;height:1px!important;opacity:0}
+@media (max-width:480px){.wra-box{height:70vh}}

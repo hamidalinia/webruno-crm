@@ -3,7 +3,7 @@
  * Plugin Name: Webruno CRM
  * Plugin URI: https://webruno.com
  * Description: Connect your site to Webruno CRM — sync orders, leads, posts, and users, and manage your CRM panel right inside wp-admin.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Author: Hamid Alinia - idehweb
  * Author URI: https://idehweb.com
  * Text Domain: webruno-crm
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('WEBRUNO_CRM_VERSION', '1.1.1');
+define('WEBRUNO_CRM_VERSION', '1.2.0');
 define('WEBRUNO_CRM_DIR', plugin_dir_path(__FILE__));
 define('WEBRUNO_CRM_URL', plugin_dir_url(__FILE__));
 define('WEBRUNO_CRM_DEFAULT_DOMAIN', 'webruno.com'); // fallback if nothing is configured yet
@@ -30,6 +30,7 @@ require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-bulk-sync.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-webhook.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-content-api.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-mcp-guide.php';
+require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-support-agent.php';
 
 add_action('plugins_loaded', 'webruno_crm_init');
 function webruno_crm_init() {
@@ -41,6 +42,7 @@ function webruno_crm_init() {
     Webruno_Webhook::init();
     Webruno_Content_API::init();
     Webruno_MCP_Guide::init();
+    Webruno_Support_Agent::init();
 }
 
 register_deactivation_hook(__FILE__, function () {

@@ -100,7 +100,7 @@ class Webruno_Sync {
     }
 
     /** Fire-and-forget async POST to Webruno's ingest API. */
-    private static function send($type, $payload) {
+    public static function send($type, $payload) {
         $token = Webruno_Auth::get_token();
         if (!$token) return;
 
