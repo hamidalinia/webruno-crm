@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Webruno CRM
  * Plugin URI: https://webruno.com
- * Description: Free AI support agent for your site (bring your own key), AI site management through MCP, and CRM sync with Webruno.
- * Version: 1.2.0
+ * Description: Free AI support agent for your site (Gemini, OpenAI, GapGPT, OpenRouter or your own key), AI site management through MCP, and CRM sync with Webruno.
+ * Version: 1.3.0
  * Author: Hamid Alinia - idehweb
  * Author URI: https://idehweb.com
  * Text Domain: webruno-crm
@@ -23,7 +23,7 @@ if (defined('WEBRUNO_CRM_VERSION')) {
     return;
 }
 
-define('WEBRUNO_CRM_VERSION', '1.2.0');
+define('WEBRUNO_CRM_VERSION', '1.3.0');
 define('WEBRUNO_CRM_DIR', plugin_dir_path(__FILE__));
 define('WEBRUNO_CRM_URL', plugin_dir_url(__FILE__));
 define('WEBRUNO_CRM_DEFAULT_DOMAIN', 'webruno.com'); // fallback if nothing is configured yet

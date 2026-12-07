@@ -25,8 +25,13 @@ delete_option('webruno_crm_content_last_reject');
 wp_clear_scheduled_hook('webruno_crm_prune_content_tables');
 
 // Support agent (settings, encrypted AI key, counters)
-foreach (['enabled', 'orders', 'provider', 'model', 'endpoint', 'key', 'name', 'greeting', 'instructions', 'daily_cap', 'last_error'] as $webruno_agent_opt) {
+foreach (['enabled', 'orders', 'primary', 'custom_endpoint', 'name', 'greeting', 'instructions', 'daily_cap', 'last_error', 'db', 'provider', 'key', 'model', 'endpoint'] as $webruno_agent_opt) {
     delete_option('webruno_agent_' . $webruno_agent_opt);
+}
+foreach (['gemini', 'openai', 'gapgpt', 'openrouter', 'custom'] as $webruno_agent_prov) {
+    foreach (['on', 'key', 'model'] as $webruno_agent_field) {
+        delete_option('webruno_agent_' . $webruno_agent_prov . '_' . $webruno_agent_field);
+    }
 }
 delete_transient('webruno_agent_day_' . gmdate('Ymd'));
 

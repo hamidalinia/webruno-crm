@@ -16,10 +16,40 @@ class Webruno_Support_Agent {
     const ENC   = 'wrk1:';
 
     public static function init() {
+        add_action('init', [__CLASS__, 'migrate']);
         add_action('admin_menu', [__CLASS__, 'menu'], 25);
         add_action('admin_init', [__CLASS__, 'register_settings']);
         add_action('rest_api_init', [__CLASS__, 'routes']);
         add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue']);
+    }
+
+    /** Every provider the owner can switch on. All speak the OpenAI chat format except Gemini. */
+    public static function providers() {
+        return [
+            'gemini'     => ['label' => 'Google Gemini', 'model' => 'gemini-2.5-flash'],
+            'openai'     => ['label' => 'OpenAI', 'base' => 'https://api.openai.com/v1', 'model' => 'gpt-4o-mini'],
+            'gapgpt'     => ['label' => 'GapGPT', 'base' => 'https://api.gapgpt.ir/v1', 'model' => 'gapgpt-qwen-3.6'],
+            'openrouter' => ['label' => 'OpenRouter', 'base' => 'https://openrouter.ai/api/v1', 'model' => 'openrouter/free'],
+            'custom'     => ['label' => 'Custom (OpenAI-compatible)', 'model' => ''],
+        ];
+    }
+
+    /** Moves the 1.2.0 single-provider settings into the per-provider settings. Runs once. */
+    public static function migrate() {
+        if (self::opt('db', '') === '2') return;
+        $old_key = get_option(self::OPT . 'key', '');
+        if ($old_key !== '' && $old_key !== false) {
+            $prov = get_option(self::OPT . 'provider', 'gemini');
+            if (!isset(self::providers()[$prov])) $prov = 'gemini';
+            update_option(self::OPT . $prov . '_key', $old_key, false);
+            update_option(self::OPT . $prov . '_on', '1');
+            update_option(self::OPT . $prov . '_model', (string) get_option(self::OPT . 'model', ''));
+            update_option(self::OPT . 'primary', $prov);
+            $ep = (string) get_option(self::OPT . 'endpoint', '');
+            if ($ep !== '') update_option(self::OPT . 'custom_endpoint', $ep);
+        }
+        foreach (['provider', 'key', 'model', 'endpoint'] as $k) delete_option(self::OPT . $k);
+        update_option(self::OPT . 'db', '2');
     }
 
     /* ---------- options ---------- */
@@ -28,15 +58,39 @@ class Webruno_Support_Agent {
         return get_option(self::OPT . $key, $default);
     }
 
-    private static function api_key() {
-        $v = (string) self::opt('key', '');
+    private static function key_of($p) {
+        $v = (string) self::opt($p . '_key', '');
         if ($v === '' || strpos($v, self::ENC) !== 0) return '';
         $plain = Webruno_Auth::decrypt(substr($v, strlen(self::ENC)));
         return is_string($plain) ? $plain : '';
     }
 
+    private static function model_of($p) {
+        $m = trim((string) self::opt($p . '_model', ''));
+        return $m !== '' ? $m : (string) self::providers()[$p]['model'];
+    }
+
+    private static function base_of($p) {
+        $prov = self::providers()[$p];
+        return $p === 'custom' ? (string) self::opt('custom_endpoint', '') : (string) ($prov['base'] ?? '');
+    }
+
+    /** Providers that are switched on and usable, primary first. */
+    public static function active_providers() {
+        $ids = array_keys(self::providers());
+        $primary = (string) self::opt('primary', '');
+        if (isset(self::providers()[$primary])) $ids = array_merge([$primary], array_diff($ids, [$primary]));
+        $out = [];
+        foreach ($ids as $p) {
+            if (self::opt($p . '_on', '0') !== '1' || self::key_of($p) === '') continue;
+            if ($p !== 'gemini' && (self::base_of($p) === '' || self::model_of($p) === '')) continue;
+            $out[] = $p;
+        }
+        return $out;
+    }
+
     public static function enabled() {
-        return self::opt('enabled', '0') === '1' && self::api_key() !== '';
+        return self::opt('enabled', '0') === '1' && self::active_providers() !== [];
     }
 
     private static function orders_enabled() {
@@ -61,17 +115,22 @@ class Webruno_Support_Agent {
         $flag = function ($v) { return $v ? '1' : '0'; };
         register_setting(self::GROUP, self::OPT . 'enabled', ['type' => 'string', 'sanitize_callback' => $flag, 'default' => '0']);
         register_setting(self::GROUP, self::OPT . 'orders', ['type' => 'string', 'sanitize_callback' => $flag, 'default' => '0']);
-        register_setting(self::GROUP, self::OPT . 'provider', ['type' => 'string', 'sanitize_callback' => function ($v) {
-            return in_array($v, ['gemini', 'openai', 'custom'], true) ? $v : 'gemini';
-        }, 'default' => 'gemini']);
-        register_setting(self::GROUP, self::OPT . 'model', ['type' => 'string', 'sanitize_callback' => function ($v) {
-            return preg_replace('/[^A-Za-z0-9._:\/-]/', '', (string) $v);
+        register_setting(self::GROUP, self::OPT . 'primary', ['type' => 'string', 'sanitize_callback' => function ($v) {
+            return isset(self::providers()[$v]) ? $v : '';
         }, 'default' => '']);
-        register_setting(self::GROUP, self::OPT . 'endpoint', ['type' => 'string', 'sanitize_callback' => function ($v) {
+        foreach (array_keys(self::providers()) as $p) {
+            register_setting(self::GROUP, self::OPT . $p . '_on', ['type' => 'string', 'sanitize_callback' => $flag, 'default' => '0']);
+            register_setting(self::GROUP, self::OPT . $p . '_model', ['type' => 'string', 'sanitize_callback' => function ($v) {
+                return preg_replace('/[^A-Za-z0-9._:\/-]/', '', (string) $v);
+            }, 'default' => '']);
+            register_setting(self::GROUP, self::OPT . $p . '_key', ['type' => 'string', 'sanitize_callback' => function ($v) use ($p) {
+                return self::sanitize_key_value($v, self::OPT . $p . '_key');
+            }, 'default' => '']);
+        }
+        register_setting(self::GROUP, self::OPT . 'custom_endpoint', ['type' => 'string', 'sanitize_callback' => function ($v) {
             $v = esc_url_raw(trim((string) $v));
             return strpos($v, 'https://') === 0 ? rtrim($v, '/') : '';
         }, 'default' => '']);
-        register_setting(self::GROUP, self::OPT . 'key', ['type' => 'string', 'sanitize_callback' => [__CLASS__, 'sanitize_key_opt'], 'default' => '']);
         register_setting(self::GROUP, self::OPT . 'name', ['type' => 'string', 'sanitize_callback' => $text, 'default' => '']);
         register_setting(self::GROUP, self::OPT . 'greeting', ['type' => 'string', 'sanitize_callback' => $text, 'default' => '']);
         register_setting(self::GROUP, self::OPT . 'instructions', ['type' => 'string', 'sanitize_callback' => function ($v) {
@@ -83,9 +142,9 @@ class Webruno_Support_Agent {
     }
 
     /** Blank keeps the saved key; a new value is stored encrypted. Already-encrypted values pass through (WP may sanitise twice). */
-    public static function sanitize_key_opt($v) {
+    private static function sanitize_key_value($v, $option) {
         $v   = is_string($v) ? trim($v) : '';
-        $old = (string) get_option(self::OPT . 'key', '');
+        $old = (string) get_option($option, '');
         if ($v === '') return $old;
         if (strpos($v, self::ENC) === 0) return $v;
         return self::ENC . Webruno_Auth::encrypt(sanitize_text_field($v));
@@ -93,8 +152,7 @@ class Webruno_Support_Agent {
 
     public static function render() {
         if (!current_user_can('manage_options')) return;
-        $provider = self::opt('provider', 'gemini');
-        $has_key  = self::api_key() !== '';
+        $active   = self::active_providers();
         $used     = (int) get_transient(self::day_key());
         $err      = (string) self::opt('last_error', '');
         ?>
@@ -107,8 +165,8 @@ class Webruno_Support_Agent {
                     <?php esc_html_e('Last AI error:', 'webruno-crm'); ?> <?php echo esc_html($err); ?>
                 </p></div>
             <?php endif; ?>
-            <?php if (self::opt('enabled', '0') === '1' && !$has_key) : ?>
-                <div class="notice notice-warning inline"><p><?php esc_html_e('The agent is switched on but no AI key is saved, so the chat is hidden.', 'webruno-crm'); ?></p></div>
+            <?php if (self::opt('enabled', '0') === '1' && !$active) : ?>
+                <div class="notice notice-warning inline"><p><?php esc_html_e('The agent is switched on but no AI provider is switched on with a saved key, so the chat is hidden.', 'webruno-crm'); ?></p></div>
             <?php endif; ?>
 
             <form method="post" action="options.php">
@@ -119,34 +177,41 @@ class Webruno_Support_Agent {
                         <td><label><input type="checkbox" name="webruno_agent_enabled" value="1" <?php checked(self::opt('enabled', '0'), '1'); ?>> <?php esc_html_e('Enabled', 'webruno-crm'); ?></label></td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="webruno_agent_provider"><?php esc_html_e('AI provider', 'webruno-crm'); ?></label></th>
+                        <th scope="row"><?php esc_html_e('AI providers', 'webruno-crm'); ?></th>
                         <td>
-                            <select id="webruno_agent_provider" name="webruno_agent_provider">
-                                <option value="gemini" <?php selected($provider, 'gemini'); ?>>Google Gemini</option>
-                                <option value="openai" <?php selected($provider, 'openai'); ?>>OpenAI</option>
-                                <option value="custom" <?php selected($provider, 'custom'); ?>><?php esc_html_e('Custom (OpenAI-compatible address)', 'webruno-crm'); ?></option>
-                            </select>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="webruno_agent_key"><?php esc_html_e('API key', 'webruno-crm'); ?></label></th>
-                        <td>
-                            <input type="password" class="regular-text" id="webruno_agent_key" name="webruno_agent_key" value="" autocomplete="new-password" placeholder="<?php echo $has_key ? esc_attr__('Saved. Leave empty to keep it.', 'webruno-crm') : ''; ?>">
-                            <p class="description"><?php esc_html_e('Stored encrypted on this site. Set a spending limit in your AI provider account.', 'webruno-crm'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="webruno_agent_model"><?php esc_html_e('Model', 'webruno-crm'); ?></label></th>
-                        <td>
-                            <input type="text" class="regular-text" id="webruno_agent_model" name="webruno_agent_model" value="<?php echo esc_attr(self::opt('model')); ?>" placeholder="<?php echo esc_attr(self::default_model($provider)); ?>">
-                            <p class="description"><?php esc_html_e('Leave empty to use the default for the provider.', 'webruno-crm'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="webruno_agent_endpoint"><?php esc_html_e('Custom address', 'webruno-crm'); ?></label></th>
-                        <td>
-                            <input type="url" class="regular-text" id="webruno_agent_endpoint" name="webruno_agent_endpoint" value="<?php echo esc_attr(self::opt('endpoint')); ?>" placeholder="https://example.com/v1">
-                            <p class="description"><?php esc_html_e('Only for "Custom". Must be https and end before /chat/completions.', 'webruno-crm'); ?></p>
+                            <p class="description"><?php esc_html_e('Switch on the providers you want to use and paste a key for each. The primary provider answers first; if it fails, the next one that is switched on takes over.', 'webruno-crm'); ?></p>
+                            <table class="widefat striped" style="max-width:760px;margin-top:8px">
+                                <thead><tr>
+                                    <th><?php esc_html_e('On', 'webruno-crm'); ?></th>
+                                    <th><?php esc_html_e('Provider', 'webruno-crm'); ?></th>
+                                    <th><?php esc_html_e('API key', 'webruno-crm'); ?></th>
+                                    <th><?php esc_html_e('Model', 'webruno-crm'); ?></th>
+                                </tr></thead>
+                                <tbody>
+                                <?php foreach (self::providers() as $pid => $prov) : $saved = self::key_of($pid) !== ''; ?>
+                                    <tr>
+                                        <td><input type="checkbox" name="<?php echo esc_attr(self::OPT . $pid . '_on'); ?>" value="1" <?php checked(self::opt($pid . '_on', '0'), '1'); ?> aria-label="<?php echo esc_attr($prov['label']); ?>"></td>
+                                        <td><strong><?php echo esc_html($prov['label']); ?></strong></td>
+                                        <td><input type="password" class="regular-text" name="<?php echo esc_attr(self::OPT . $pid . '_key'); ?>" value="" autocomplete="new-password" placeholder="<?php echo $saved ? esc_attr__('Saved. Leave empty to keep it.', 'webruno-crm') : ''; ?>"></td>
+                                        <td><input type="text" name="<?php echo esc_attr(self::OPT . $pid . '_model'); ?>" value="<?php echo esc_attr(self::opt($pid . '_model')); ?>" placeholder="<?php echo esc_attr($prov['model']); ?>"></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                            <p>
+                                <label for="webruno_agent_custom_endpoint"><?php esc_html_e('Custom address (for "Custom" only, https, ends before /chat/completions):', 'webruno-crm'); ?></label><br>
+                                <input type="url" class="regular-text" id="webruno_agent_custom_endpoint" name="webruno_agent_custom_endpoint" value="<?php echo esc_attr(self::opt('custom_endpoint')); ?>" placeholder="https://example.com/v1">
+                            </p>
+                            <p>
+                                <label for="webruno_agent_primary"><?php esc_html_e('Primary provider:', 'webruno-crm'); ?></label>
+                                <select id="webruno_agent_primary" name="webruno_agent_primary">
+                                    <option value=""><?php esc_html_e('First one that is switched on', 'webruno-crm'); ?></option>
+                                    <?php foreach (self::providers() as $pid => $prov) : ?>
+                                        <option value="<?php echo esc_attr($pid); ?>" <?php selected(self::opt('primary', ''), $pid); ?>><?php echo esc_html($prov['label']); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </p>
+                            <p class="description"><?php esc_html_e('Keys are stored encrypted on this site. Set a spending limit in each provider account. Leave a model empty to use its default.', 'webruno-crm'); ?></p>
                         </td>
                     </tr>
                     <tr>
@@ -191,10 +256,6 @@ class Webruno_Support_Agent {
             <p class="description"><?php esc_html_e('Visitors see that they are talking to an AI. Chat messages and the public content needed to answer them are sent to the AI provider you choose.', 'webruno-crm'); ?></p>
         </div>
         <?php
-    }
-
-    private static function default_model($provider) {
-        return $provider === 'openai' ? 'gpt-4o-mini' : ($provider === 'custom' ? '' : 'gemini-2.5-flash');
     }
 
     /* ---------- front end ---------- */
@@ -297,7 +358,7 @@ class Webruno_Support_Agent {
         $system = self::system_prompt(self::site_context($msg), $order_block);
         $reply  = self::call_llm($system, $turns);
         if (is_wp_error($reply)) {
-            update_option(self::OPT . 'last_error', mb_substr(wp_strip_all_tags($reply->get_error_message()), 0, 200), false);
+            update_option(self::OPT . 'last_error', mb_substr(wp_strip_all_tags($reply->get_error_message()), 0, 400), false);
             return self::err('llm', __('Sorry, something went wrong. Please try again or talk to a human.', 'webruno-crm'), 502);
         }
         delete_option(self::OPT . 'last_error');
@@ -392,14 +453,10 @@ class Webruno_Support_Agent {
             . "<business_info>\n{$info}\n</business_info>\n<site_content>\n{$context}\n</site_content>\n{$order_block}";
     }
 
-    /* ---------- provider ---------- */
+    /* ---------- providers ---------- */
 
+    /** Tries the switched-on providers in order; the first good answer wins. */
     private static function call_llm($system, $turns) {
-        $provider = self::opt('provider', 'gemini');
-        $key      = self::api_key();
-        $model    = trim((string) self::opt('model')) ?: self::default_model($provider);
-
-        // merge consecutive same-role turns and make sure the list starts with the visitor
         $norm = [];
         foreach ($turns as $t) {
             if ($norm && $norm[count($norm) - 1]['role'] === $t['role']) { $norm[count($norm) - 1]['text'] .= "\n" . $t['text']; continue; }
@@ -407,7 +464,22 @@ class Webruno_Support_Agent {
         }
         while ($norm && $norm[0]['role'] !== 'user') array_shift($norm);
 
-        if ($provider === 'gemini') {
+        $errors = [];
+        $t0     = microtime(true);
+        foreach (self::active_providers() as $p) {
+            if ($errors && (microtime(true) - $t0) > 25) break; // do not stack slow failures past the host time limit
+            $r = self::call_provider($p, $system, $norm);
+            if (!is_wp_error($r)) return $r;
+            $errors[] = self::providers()[$p]['label'] . ': ' . $r->get_error_message();
+        }
+        return new WP_Error('webruno_agent', $errors ? implode(' | ', $errors) : 'No AI provider is switched on.');
+    }
+
+    private static function call_provider($p, $system, $norm) {
+        $key   = self::key_of($p);
+        $model = self::model_of($p);
+
+        if ($p === 'gemini') {
             $url  = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
             $body = [
                 'systemInstruction' => ['parts' => [['text' => $system]]],
@@ -418,27 +490,31 @@ class Webruno_Support_Agent {
             ];
             $headers = ['Content-Type' => 'application/json', 'x-goog-api-key' => $key];
         } else {
-            $base = $provider === 'openai' ? 'https://api.openai.com/v1' : (string) self::opt('endpoint');
-            if ($base === '' || $model === '') return new WP_Error('webruno_agent', 'Provider address or model is missing.');
+            $base = self::base_of($p);
+            if ($base === '' || $model === '') return new WP_Error('webruno_agent', 'Address or model is missing.');
             $url  = $base . '/chat/completions';
             $msgs = [['role' => 'system', 'content' => $system]];
             foreach ($norm as $t) $msgs[] = ['role' => $t['role'], 'content' => $t['text']];
-            $body = ['model' => $model, 'messages' => $msgs, 'max_tokens' => 600, 'temperature' => 0.3];
+            $body    = ['model' => $model, 'messages' => $msgs, 'max_tokens' => 600, 'temperature' => 0.3];
             $headers = ['Content-Type' => 'application/json', 'Authorization' => 'Bearer ' . $key];
+            if ($p === 'openrouter') {
+                $headers['HTTP-Referer'] = home_url();
+                $headers['X-Title']      = 'Webruno CRM Support Agent';
+            }
         }
 
-        $res = wp_remote_post($url, ['timeout' => 30, 'headers' => $headers, 'body' => wp_json_encode($body)]);
-        if (is_wp_error($res)) return new WP_Error('webruno_agent', 'Could not reach the AI provider.');
+        $res = wp_remote_post($url, ['timeout' => 20, 'headers' => $headers, 'body' => wp_json_encode($body)]);
+        if (is_wp_error($res)) return new WP_Error('webruno_agent', 'Could not reach the provider.');
         $code = (int) wp_remote_retrieve_response_code($res);
         $json = json_decode(wp_remote_retrieve_body($res), true);
         if ($code < 200 || $code >= 300) {
-            $m = is_array($json) ? ($json['error']['message'] ?? '') : '';
-            return new WP_Error('webruno_agent', 'HTTP ' . $code . ($m ? ': ' . $m : ''));
+            $m = is_array($json) && isset($json['error']) ? (is_array($json['error']) ? ($json['error']['message'] ?? '') : (string) $json['error']) : '';
+            return new WP_Error('webruno_agent', 'HTTP ' . $code . ($m ? ' ' . mb_substr(wp_strip_all_tags((string) $m), 0, 120) : ''));
         }
-        $text = $provider === 'gemini'
+        $text = $p === 'gemini'
             ? ($json['candidates'][0]['content']['parts'][0]['text'] ?? '')
             : ($json['choices'][0]['message']['content'] ?? '');
         $text = trim((string) $text);
-        return $text !== '' ? $text : new WP_Error('webruno_agent', 'The AI provider returned an empty answer.');
+        return $text !== '' ? $text : new WP_Error('webruno_agent', 'Empty answer.');
     }
 }
