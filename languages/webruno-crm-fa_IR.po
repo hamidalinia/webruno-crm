@@ -1,5 +1,5 @@
-# Persian (fa_IR) translation of the strings added for region detection (F3).
-# Other plugin strings are not included here. Compile with msgfmt to .mo to use it; wordpress.org translations load automatically.
+# Persian (fa_IR) translation for Webruno CRM: Support Agent, region detection and notices.
+# Compiled to webruno-crm-fa_IR.mo and loaded by the plugin; wordpress.org community translations take priority when they exist.
 msgid ""
 msgstr ""
 "Project-Id-Version: Webruno CRM\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "Webruno server for this site:"
-msgstr "سرور وردرانو برای این سایت:"
+msgstr "سرور وبرانو برای این سایت:"
 
 msgid "Change manually:"
 msgstr "تغییر دستی:"
@@ -25,10 +25,10 @@ msgid "Detect automatically"
 msgstr "تشخیص خودکار"
 
 msgid "Checking which Webruno server fits this site…"
-msgstr "در حال بررسی اینکه کدام سرور وردرانو برای این سایت مناسب است…"
+msgstr "در حال بررسی اینکه کدام سرور وبرانو برای این سایت مناسب است…"
 
 msgid "Unknown Webruno server."
-msgstr "سرور وردرانو نامعتبر است."
+msgstr "سرور وبرانو نامعتبر است."
 
 msgid "You chose this server manually."
 msgstr "این سرور را خودتان انتخاب کرده‌اید."
@@ -49,11 +49,10 @@ msgid "The server location could not be checked."
 msgstr "محل سرور بررسی نشد."
 
 msgid "Webruno could not be reached to check where this server is located, so only the site language was used (not Persian, so the international server was chosen). If this site is hosted in Iran or serves Iranian customers, use \"Change manually\" to pick webruno.ir."
-msgstr "برای بررسی محل این سرور به وردرانو دسترسی پیدا نشد؛ بنابراین فقط زبان سایت در نظر گرفته شد (فارسی نبود، پس سرور بین‌المللی انتخاب شد). اگر این سایت در ایران میزبانی می‌شود یا مشتریان ایرانی دارد، از «تغییر دستی» webruno.ir را انتخاب کنید."
+msgstr "برای بررسی محل این سرور به وبرانو دسترسی پیدا نشد؛ بنابراین فقط زبان سایت در نظر گرفته شد (فارسی نبود، پس سرور بین‌المللی انتخاب شد). اگر این سایت در ایران میزبانی می‌شود یا مشتریان ایرانی دارد، از «تغییر دستی» webruno.ir را انتخاب کنید."
 
-#. translators: 1: Webruno server host, 2: error message
 msgid "Could not reach %1$s: %2$s. Webruno does not switch to another server on its own; you can change the server manually and try again."
-msgstr "اتصال به %1$s برقرار نشد: %2$s. وردرانو به‌صورت خودکار به سرور دیگری سوئیچ نمی‌کند؛ می‌توانید سرور را دستی تغییر دهید و دوباره تلاش کنید."
+msgstr "اتصال به %1$s برقرار نشد: %2$s. وبرانو به‌صورت خودکار به سرور دیگری سوئیچ نمی‌کند؛ می‌توانید سرور را دستی تغییر دهید و دوباره تلاش کنید."
 
 msgid "This plugin is free"
 msgstr "این افزونه رایگان است"
@@ -81,3 +80,291 @@ msgstr "سایت خود را متصل کنید:"
 
 msgid "About Webruno CRM"
 msgstr "درباره CRM وبرانو"
+
+msgid "Support Agent"
+msgstr "ایجنت پشتیبان"
+
+msgid "Testing..."
+msgstr "در حال آزمایش..."
+
+msgid "The test failed."
+msgstr "آزمایش ناموفق بود."
+
+msgid "Not allowed."
+msgstr "اجازه دسترسی ندارید."
+
+msgid "Unknown provider."
+msgstr "ارائه‌دهنده ناشناخته است."
+
+msgid "Enter an API key first."
+msgstr "ابتدا کلید API را وارد کنید."
+
+msgid "Connected."
+msgstr "اتصال برقرار شد."
+
+msgid "A free AI chat assistant on your site. It answers visitors from your public content and the business info you write below. You use your own AI key, so you pay the AI provider directly and nothing is locked."
+msgstr "یک دستیار گفتگوی هوشمند رایگان برای سایت شما. به بازدیدکنندگان از روی محتوای عمومی سایت و اطلاعات کسب‌وکاری که پایین می‌نویسید پاسخ می‌دهد. شما از کلید هوش مصنوعی خودتان استفاده می‌کنید، پس هزینه را مستقیم به ارائه‌دهنده می‌پردازید و هیچ قابلیتی قفل نیست."
+
+msgid "Last AI error:"
+msgstr "آخرین خطای هوش مصنوعی:"
+
+msgid "The agent is switched on but no AI provider is switched on with a saved key, so the chat is hidden."
+msgstr "ایجنت روشن است، اما هیچ ارائه‌دهنده‌ای با کلید ذخیره‌شده روشن نیست؛ بنابراین گفتگو نمایش داده نمی‌شود."
+
+msgid "Show the chat on my site"
+msgstr "نمایش گفتگو در سایت من"
+
+msgid "Enabled"
+msgstr "فعال"
+
+msgid "AI providers"
+msgstr "ارائه‌دهندگان هوش مصنوعی"
+
+msgid "Switch on the providers you want to use and paste a key for each. The primary provider answers first; if it fails, the next one that is switched on takes over."
+msgstr "ارائه‌دهندگانی را که می‌خواهید روشن کنید و برای هرکدام کلید بگذارید. ارائه‌دهنده اصلی اول پاسخ می‌دهد؛ اگر خطا داد، بعدی که روشن است جای آن را می‌گیرد."
+
+msgid "On"
+msgstr "روشن"
+
+msgid "Provider"
+msgstr "ارائه‌دهنده"
+
+msgid "API key"
+msgstr "کلید API"
+
+msgid "Model"
+msgstr "مدل"
+
+msgid "Check"
+msgstr "بررسی"
+
+msgid "Saved. Leave empty to keep it."
+msgstr "ذخیره شده است. برای حفظ آن خالی بگذارید."
+
+msgid "Test"
+msgstr "آزمایش"
+
+msgid "Custom address (for \"Custom\" only, https, ends before /chat/completions):"
+msgstr "آدرس سفارشی (فقط برای «سفارشی»، با https و بدون /chat/completions در انتها):"
+
+msgid "Primary provider:"
+msgstr "ارائه‌دهنده اصلی:"
+
+msgid "First one that is switched on"
+msgstr "اولین ارائه‌دهنده روشن"
+
+msgid "Keys are stored encrypted on this site. Set a spending limit in each provider account. Leave a model empty to use its default."
+msgstr "کلیدها رمزنگاری‌شده روی همین سایت ذخیره می‌شوند. در حساب هر ارائه‌دهنده سقف هزینه تعیین کنید. برای استفاده از مدل پیش‌فرض، فیلد مدل را خالی بگذارید."
+
+msgid "Assistant name"
+msgstr "نام دستیار"
+
+msgid "Support"
+msgstr "پشتیبانی"
+
+msgid "First message"
+msgstr "پیام اول"
+
+msgid "Hi! How can I help you?"
+msgstr "سلام! چطور می‌توانم کمکتان کنم؟"
+
+msgid "Business info"
+msgstr "اطلاعات کسب‌وکار"
+
+msgid "Opening hours, shipping, returns, prices, tone of voice. The agent only knows what is here and in your public posts, pages and products."
+msgstr "ساعت کاری، ارسال، مرجوعی، قیمت‌ها و لحن گفتار. ایجنت فقط همین‌ها و نوشته‌ها، برگه‌ها و محصولات عمومی شما را می‌شناسد."
+
+msgid "Order status"
+msgstr "وضعیت سفارش"
+
+msgid "Let visitors check an order with the order number and billing email"
+msgstr "به بازدیدکنندگان اجازه بده سفارش را با شماره سفارش و ایمیل صورتحساب بررسی کنند"
+
+msgid "Only status, date, items and total are shared. No address or phone number."
+msgstr "فقط وضعیت، تاریخ، اقلام و مبلغ کل در اختیار قرار می‌گیرد. آدرس و شماره تلفن هرگز."
+
+msgid "Daily message limit"
+msgstr "سقف پیام روزانه"
+
+msgid "Protects your AI bill. Messages answered today: %d"
+msgstr "از هزینه هوش مصنوعی شما محافظت می‌کند. پیام‌های پاسخ‌داده‌شده امروز: %d"
+
+msgid "Visitors see that they are talking to an AI. Chat messages and the public content needed to answer them are sent to the AI provider you choose."
+msgstr "بازدیدکنندگان می‌بینند که با یک هوش مصنوعی صحبت می‌کنند. پیام‌های گفتگو و محتوای عمومی لازم برای پاسخ، به ارائه‌دهنده‌ای که انتخاب می‌کنید ارسال می‌شود."
+
+msgid "Open chat"
+msgstr "باز کردن گفتگو"
+
+msgid "Close"
+msgstr "بستن"
+
+msgid "Type your question..."
+msgstr "سؤال خود را بنویسید..."
+
+msgid "Send"
+msgstr "ارسال"
+
+msgid "Sorry, something went wrong. Please try again or talk to a human."
+msgstr "متأسفیم، مشکلی پیش آمد. لطفاً دوباره تلاش کنید یا با یک انسان صحبت کنید."
+
+msgid "Talk to a human"
+msgstr "صحبت با یک انسان"
+
+msgid "Check an order"
+msgstr "پیگیری سفارش"
+
+msgid "Order number"
+msgstr "شماره سفارش"
+
+msgid "Billing email"
+msgstr "ایمیل صورتحساب"
+
+msgid "Your name"
+msgstr "نام شما"
+
+msgid "Email or phone"
+msgstr "ایمیل یا تلفن"
+
+msgid "Your message"
+msgstr "پیام شما"
+
+msgid "Thanks! We will contact you soon."
+msgstr "ممنون! به‌زودی با شما تماس می‌گیریم."
+
+msgid "Back to chat"
+msgstr "بازگشت به گفتگو"
+
+msgid "What is the status of my order?"
+msgstr "وضعیت سفارش من چیست؟"
+
+msgid "AI assistant. Answers may be inaccurate."
+msgstr "دستیار هوش مصنوعی. ممکن است پاسخ‌ها دقیق نباشند."
+
+msgid "Too many messages. Please wait a few minutes."
+msgstr "پیام‌های زیادی ارسال شد. لطفاً چند دقیقه صبر کنید."
+
+msgid "The assistant is unavailable right now. Please use \"Talk to a human\"."
+msgstr "دستیار فعلاً در دسترس نیست. لطفاً از «صحبت با یک انسان» استفاده کنید."
+
+msgid "Too many order checks. Please wait a few minutes."
+msgstr "بررسی سفارش بیش از حد انجام شد. لطفاً چند دقیقه صبر کنید."
+
+msgid "Too many requests. Please wait a few minutes."
+msgstr "درخواست‌های زیادی ارسال شد. لطفاً چند دقیقه صبر کنید."
+
+msgid "Name"
+msgstr "نام"
+
+msgid "Contact"
+msgstr "راه تماس"
+
+msgid "New chat request"
+msgstr "درخواست جدید از گفتگو"
+
+msgid "Webruno CRM is installed twice. Only the first copy is running; deactivate and delete the extra one."
+msgstr "وبرانو CRM دو بار نصب شده است. فقط نسخه اول اجرا می‌شود؛ نسخه اضافه را غیرفعال و حذف کنید."
+
+msgid "Hire AI Agents"
+msgstr "استخدام ایجنت‌ها"
+
+msgid "Team manager"
+msgstr "مدیر تیم"
+
+msgid "You talk to one agent; it splits the work across your team."
+msgstr "فقط با یک نفر حرف می‌زنی؛ او کارها را بین تیم تقسیم می‌کند."
+
+msgid "SEO specialist"
+msgstr "کارشناس سئو"
+
+msgid "Finds SEO problems and tells you which page to fix and how."
+msgstr "ایرادهای سئو را پیدا می‌کند و می‌گوید کدام صفحه را چطور درست کنی."
+
+msgid "Content writer"
+msgstr "تولیدکننده محتوا"
+
+msgid "Writes articles and social posts for your business."
+msgstr "برای کسب‌وکارت مقاله و پست می‌نویسد."
+
+msgid "Market researcher"
+msgstr "پژوهشگر بازار"
+
+msgid "Studies competitors, customers and opportunities."
+msgstr "رقبا، مشتری‌ها و فرصت‌های بازار را بررسی می‌کند."
+
+msgid "Backlink specialist"
+msgstr "کارشناس بک‌لینک"
+
+msgid "Lists your business in reputable directories."
+msgstr "کسب‌وکارت را در دایرکتوری‌های معتبر ثبت می‌کند."
+
+msgid "Sales and follow-up"
+msgstr "فروش و پیگیری"
+
+msgid "Prepares follow-ups so customers are not forgotten."
+msgstr "پیگیری‌ها را آماده می‌کند تا مشتری فراموش نشود."
+
+msgid "Designer"
+msgstr "طراح"
+
+msgid "Prepares ad images and design suggestions."
+msgstr "تصویر تبلیغاتی و پیشنهاد طراحی آماده می‌کند."
+
+msgid "Security specialist"
+msgstr "کارشناس امنیت"
+
+msgid "Checks your site for common security weaknesses."
+msgstr "ضعف‌های رایج امنیتی سایت را بررسی می‌کند."
+
+msgid "Free"
+msgstr "رایگان"
+
+msgid "Support chat on your site with your own AI key"
+msgstr "چت پشتیبان روی سایت با کلید هوش مصنوعی خودت"
+
+msgid "Manage your site with your own AI assistant (14-day trial)"
+msgstr "مدیریت سایت با دستیار هوش مصنوعی خودت (۱۴ روز آزمایشی)"
+
+msgid "Pro"
+msgstr "حرفه‌ای"
+
+msgid "A ready team of AI agents"
+msgstr "تیم آماده‌ی ایجنت‌ها"
+
+msgid "SEO problem reports and content"
+msgstr "گزارش ایرادهای سئو و تولید محتوا"
+
+msgid "One manager that coordinates the work"
+msgstr "یک مدیر که کارها را هماهنگ می‌کند"
+
+msgid "Business"
+msgstr "کسب‌وکار"
+
+msgid "Everything in Pro"
+msgstr "همه‌ی امکانات پلن حرفه‌ای"
+
+msgid "Build your own custom agents"
+msgstr "ساخت ایجنت اختصاصی خودت"
+
+msgid "Higher usage"
+msgstr "سقف استفاده‌ی بیشتر"
+
+msgid "Request early access"
+msgstr "درخواست دسترسی زودهنگام"
+
+msgid "Hire an AI team for your website"
+msgstr "برای سایتت یک تیم هوش مصنوعی استخدام کن"
+
+msgid "Tell your agents what you want. They find SEO problems, write content and help you run your site. We are opening early access now."
+msgstr "بگو چه می‌خواهی. ایجنت‌ها ایرادهای سئو را پیدا می‌کنند، محتوا می‌نویسند و در اداره‌ی سایت کمکت می‌کنند. دسترسی زودهنگام باز شده است."
+
+msgid "Meet your team"
+msgstr "تیمت را بشناس"
+
+msgid "Planned monthly plans"
+msgstr "پلن‌های ماهانه‌ی پیشنهادی"
+
+msgid "month"
+msgstr "ماه"
+
+msgid "The agent team is an optional external Webruno service in early access: features are being added step by step, not all of them work with WordPress yet, and prices may change. No payment is taken on this page. Everything in this plugin stays free."
+msgstr "تیم ایجنت‌ها سرویس اختیاری و بیرونی وبرانو در مرحله‌ی دسترسی زودهنگام است: امکانات مرحله‌به‌مرحله اضافه می‌شوند، همه‌ی آن‌ها هنوز روی وردپرس کار نمی‌کنند و قیمت‌ها ممکن است تغییر کنند. در این صفحه پولی دریافت نمی‌شود. همه‌ی امکانات خود افزونه رایگان می‌ماند."

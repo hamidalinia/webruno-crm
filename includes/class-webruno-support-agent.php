@@ -21,6 +21,8 @@ class Webruno_Support_Agent {
         add_action('admin_init', [__CLASS__, 'register_settings']);
         add_action('rest_api_init', [__CLASS__, 'routes']);
         add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue']);
+        add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_admin']);
+        add_action('wp_ajax_webruno_agent_test', [__CLASS__, 'ajax_test']);
     }
 
     /** Every provider the owner can switch on. All speak the OpenAI chat format except Gemini. */
@@ -99,8 +101,10 @@ class Webruno_Support_Agent {
 
     /* ---------- admin ---------- */
 
+    private static $hook = '';
+
     public static function menu() {
-        add_submenu_page(
+        self::$hook = add_submenu_page(
             'webruno-crm',
             __('Support Agent', 'webruno-crm'),
             __('Support Agent', 'webruno-crm'),
@@ -108,6 +112,40 @@ class Webruno_Support_Agent {
             self::PAGE,
             [__CLASS__, 'render']
         );
+    }
+
+    public static function enqueue_admin($hook) {
+        if ($hook !== self::$hook) return;
+        wp_enqueue_script('webruno-agent-admin', WEBRUNO_CRM_URL . 'assets/agent-admin.js', [], WEBRUNO_CRM_VERSION, true);
+        wp_localize_script('webruno-agent-admin', 'WebrunoAgentAdmin', [
+            'ajax'  => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('webruno_agent_test'),
+            's'     => [
+                'testing' => __('Testing...', 'webruno-crm'),
+                'fail'    => __('The test failed.', 'webruno-crm'),
+            ],
+        ]);
+    }
+
+    /** Lets the owner check a key before saving: uses the typed values when given, the saved key otherwise. Nothing is stored. */
+    public static function ajax_test() {
+        check_ajax_referer('webruno_agent_test', 'nonce');
+        if (!current_user_can('manage_options')) wp_send_json_error(['message' => __('Not allowed.', 'webruno-crm')], 403);
+        $p = isset($_POST['provider']) ? sanitize_key(wp_unslash($_POST['provider'])) : '';
+        if (!isset(self::providers()[$p])) wp_send_json_error(['message' => __('Unknown provider.', 'webruno-crm')]);
+
+        $ov    = [];
+        $key   = isset($_POST['key']) ? sanitize_text_field(wp_unslash($_POST['key'])) : '';
+        $model = isset($_POST['model']) ? preg_replace('/[^A-Za-z0-9._:\/-]/', '', sanitize_text_field(wp_unslash($_POST['model']))) : '';
+        $base  = isset($_POST['endpoint']) ? esc_url_raw(wp_unslash($_POST['endpoint'])) : '';
+        if ($key !== '')   $ov['key'] = $key;
+        if ($model !== '') $ov['model'] = $model;
+        if ($p === 'custom' && strpos($base, 'https://') === 0) $ov['base'] = rtrim($base, '/');
+        if (empty($ov['key']) && self::key_of($p) === '') wp_send_json_error(['message' => __('Enter an API key first.', 'webruno-crm')]);
+
+        $r = self::call_provider($p, 'This is a connection test. Reply with the single word OK.', [['role' => 'user', 'text' => 'ping']], $ov);
+        if (is_wp_error($r)) wp_send_json_error(['message' => mb_substr(wp_strip_all_tags($r->get_error_message()), 0, 200)]);
+        wp_send_json_success(['message' => __('Connected.', 'webruno-crm')]);
     }
 
     public static function register_settings() {
@@ -186,6 +224,7 @@ class Webruno_Support_Agent {
                                     <th><?php esc_html_e('Provider', 'webruno-crm'); ?></th>
                                     <th><?php esc_html_e('API key', 'webruno-crm'); ?></th>
                                     <th><?php esc_html_e('Model', 'webruno-crm'); ?></th>
+                                    <th><?php esc_html_e('Check', 'webruno-crm'); ?></th>
                                 </tr></thead>
                                 <tbody>
                                 <?php foreach (self::providers() as $pid => $prov) : $saved = self::key_of($pid) !== ''; ?>
@@ -194,6 +233,7 @@ class Webruno_Support_Agent {
                                         <td><strong><?php echo esc_html($prov['label']); ?></strong></td>
                                         <td><input type="password" class="regular-text" name="<?php echo esc_attr(self::OPT . $pid . '_key'); ?>" value="" autocomplete="new-password" placeholder="<?php echo $saved ? esc_attr__('Saved. Leave empty to keep it.', 'webruno-crm') : ''; ?>"></td>
                                         <td><input type="text" name="<?php echo esc_attr(self::OPT . $pid . '_model'); ?>" value="<?php echo esc_attr(self::opt($pid . '_model')); ?>" placeholder="<?php echo esc_attr($prov['model']); ?>"></td>
+                                        <td><button type="button" class="button wra-test" data-provider="<?php echo esc_attr($pid); ?>"><?php esc_html_e('Test', 'webruno-crm'); ?></button> <span class="wra-test-out" aria-live="polite"></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>
@@ -475,9 +515,9 @@ class Webruno_Support_Agent {
         return new WP_Error('webruno_agent', $errors ? implode(' | ', $errors) : 'No AI provider is switched on.');
     }
 
-    private static function call_provider($p, $system, $norm) {
-        $key   = self::key_of($p);
-        $model = self::model_of($p);
+    private static function call_provider($p, $system, $norm, $override = []) {
+        $key   = isset($override['key']) ? $override['key'] : self::key_of($p);
+        $model = isset($override['model']) ? $override['model'] : self::model_of($p);
 
         if ($p === 'gemini') {
             $url  = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
@@ -490,7 +530,7 @@ class Webruno_Support_Agent {
             ];
             $headers = ['Content-Type' => 'application/json', 'x-goog-api-key' => $key];
         } else {
-            $base = self::base_of($p);
+            $base = isset($override['base']) ? $override['base'] : self::base_of($p);
             if ($base === '' || $model === '') return new WP_Error('webruno_agent', 'Address or model is missing.');
             $url  = $base . '/chat/completions';
             $msgs = [['role' => 'system', 'content' => $system]];

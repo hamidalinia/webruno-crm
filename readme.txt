@@ -4,7 +4,7 @@ Tags: ai-agent, chatbot, crm, woocommerce, mcp
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,11 +18,12 @@ Webruno CRM puts AI agents to work on your WordPress site. The plugin is free an
 
 * Runs on your own site. You paste your own key for Google Gemini, OpenAI, GapGPT, OpenRouter or any OpenAI-compatible address, so you pay your AI provider directly.
 * Switch each provider on or off and choose the primary one. If it fails, the next provider that is switched on answers instead.
+* A "Test" button next to each key checks the connection before you save it.
 * Answers from your public posts, pages and products and from the business info you write (hours, shipping, returns, prices, tone).
 * Checks a WooCommerce order only after the visitor gives the order number and the billing email. Only status, date, items and total are shared.
 * Hands people to you: the "Talk to a human" form emails the site admin and creates a lead in your Webruno CRM.
 * Protects your bill and your site: a daily message limit, per-visitor rate limits and a clear "AI assistant" notice for visitors.
-* Works left to right and right to left.
+* Works left to right and right to left. The plugin includes a Persian (fa_IR) translation.
 
 = 2. Smart site management with your own AI assistant (MCP) =
 
@@ -46,7 +47,9 @@ Everything above is free. A free Webruno account is needed for CRM sync. Managin
 
 1. Open Webruno CRM > Support Agent.
 2. Switch on one or more providers (Gemini, OpenAI, GapGPT, OpenRouter or Custom) and paste a key for each (stored encrypted). Pick the primary one. Set a spending limit in each provider account.
-3. Write your business info, set the daily message limit and switch the agent on.
+3. Press "Test" next to a key to check that it works.
+4. Write your business info, set the daily message limit and switch the agent on.
+5. Open your site and ask the chat a question.
 
 = Connect to an AI assistant (MCP) =
 
@@ -80,6 +83,12 @@ You do, directly to the AI provider whose key you paste (Google Gemini, OpenAI, 
 = Can the Support Agent see everything on my site? =
 No. It sees only public published posts, pages and products that match the visitor's question, the business info you wrote, and, after the visitor gives the order number and billing email, the status, date, items and total of that one order. It never sees admin data, other orders, addresses or phone numbers.
 
+= Is the plugin available in Persian? =
+Yes. A Persian (fa_IR) translation is included, so the Support Agent settings and the chat widget appear in Persian on Persian sites.
+
+= Which AI model should I choose? =
+Leave the model empty to use the provider default. A free router such as openrouter/free can be slow or unreliable; for a live shop choose a fixed model. If one provider can be down, switch on a second one: it answers when the primary fails.
+
 = Does the Support Agent need WooCommerce? =
 No. Order checks appear only when WooCommerce is active and you switch them on.
 
@@ -111,6 +120,12 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
+= 1.5.0 =
+New: an information page about the optional Webruno AI agents (early access). No settings change.
+
+= 1.4.0 =
+New: Test button for every AI key and a Persian translation. No settings change.
+
 = 1.3.0 =
 New: GapGPT and OpenRouter, and you choose which AI providers are on. Your saved Support Agent key is moved over automatically.
 
@@ -124,6 +139,14 @@ Security fix: content returned to AI assistants is now sanitised.
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: "Hire AI Agents" page with information about the optional, external Webruno AI agents (early access). It only links to Webruno; no data is sent and nothing in the plugin is locked
+
+= 1.4.0 =
+* New: "Test" button next to each AI provider key; it checks the typed or saved key without saving anything
+* New: Persian (fa_IR) translation included for the Support Agent and notices
+* Improved: readme with setup steps, model advice and Persian FAQ
 
 = 1.3.0 =
 * New: GapGPT and OpenRouter as AI providers for the Support Agent
