@@ -120,6 +120,9 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
+= 1.6.0 =
+The Hire AI Agents page now introduces Mani, the Webruno AI site manager. Information only.
+
 = 1.5.0 =
 New: an information page about the optional Webruno AI agents (early access). No settings change.
 
