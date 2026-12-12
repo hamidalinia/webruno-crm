@@ -3,7 +3,7 @@
  * Plugin Name: Webruno CRM
  * Plugin URI: https://webruno.com
  * Description: Free AI support agent for your site (Gemini, OpenAI, GapGPT, OpenRouter or your own key), AI site management through MCP, and CRM sync with Webruno.
- * Version: 1.7.0
+ * Version: 1.8.0
  * Author: Hamid Alinia - idehweb
  * Author URI: https://idehweb.com
  * Text Domain: webruno-crm
@@ -23,7 +23,7 @@ if (defined('WEBRUNO_CRM_VERSION')) {
     return;
 }
 
-define('WEBRUNO_CRM_VERSION', '1.7.0');
+define('WEBRUNO_CRM_VERSION', '1.8.0');
 define('WEBRUNO_CRM_DIR', plugin_dir_path(__FILE__));
 define('WEBRUNO_CRM_URL', plugin_dir_url(__FILE__));
 define('WEBRUNO_CRM_DEFAULT_DOMAIN', 'webruno.com'); // fallback if nothing is configured yet
@@ -41,6 +41,7 @@ require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-admin.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-sync.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-bulk-sync.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-webhook.php';
+require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-elementor.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-content-api.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-mcp-guide.php';
 require_once WEBRUNO_CRM_DIR . 'includes/class-webruno-support-agent.php';

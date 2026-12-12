@@ -346,6 +346,8 @@ class Webruno_Content_API {
         $w('/content/posts/(?P<id>\d+)/status', 'POST', 'route_set_status', 'permit_write');
         $w('/content/posts/(?P<id>\d+)/revisions', 'GET', 'route_list_revisions', 'permit');
         $w('/content/posts/(?P<id>\d+)/revisions/(?P<rev>\d+)/restore', 'POST', 'route_restore_revision', 'permit_write');
+        $w('/content/posts/(?P<id>\\d+)/elementor', 'POST', 'route_elementor_add', 'permit_write');
+        $w('/content/posts/(?P<id>\\d+)/elementor/restore', 'POST', 'route_elementor_restore', 'permit_write');
         // F6d: terms (create / rename) and WooCommerce simple products (draft create, edit with undo, status).
         $w('/content/terms', 'POST', 'route_create_term', 'permit_write');
         $w('/content/terms/(?P<id>\\d+)', 'POST', 'route_update_term', 'permit_write');
@@ -494,6 +496,7 @@ class Webruno_Content_API {
                 'url' => home_url('/'),
                 'language' => get_locale(),
                 'timezone' => function_exists('wp_timezone_string') ? wp_timezone_string() : (string) get_option('timezone_string'),
+                'elementor' => Webruno_Elementor::active(),
                 'woocommerce' => class_exists('WooCommerce') ? ['active' => true, 'version' => defined('WC_VERSION') ? WC_VERSION : ''] : ['active' => false],
                 'published' => ['posts' => (int) $posts->publish, 'pages' => (int) $pages->publish],
                 'connected_user' => ['id' => (int) $user->ID, 'name' => self::plain($user->display_name), 'roles' => array_values((array) $user->roles)],
@@ -550,6 +553,7 @@ class Webruno_Content_API {
             $out['content_filtered'] = $content !== $raw; // true: the stored markup differs from what is shown here
             $out['content'] = mb_substr($content, 0, $max);
             $out['content_truncated'] = mb_strlen($content) > $max;
+            $out['builder'] = Webruno_Elementor::is_built($id) ? 'elementor' : 'editor';
             $out['categories'] = [];
             $out['tags'] = [];
             if ($p->post_type === 'post') {
@@ -877,6 +881,9 @@ class Webruno_Content_API {
             if (is_wp_error($ok)) return $ok;
             $f = self::text_fields($data, in_array($p->post_type, self::TYPES_BLOCK, true));
             if (is_wp_error($f)) return $f;
+            if (isset($f['post_content']) && Webruno_Elementor::active() && Webruno_Elementor::is_built($p->ID)) {
+                return self::err('webruno_conflict', 409, __('This page is built with Elementor, so changing its text content would not show. Add or restore Elementor sections instead.', 'webruno-crm'));
+            }
             $terms = self::post_term_input($data, $p->post_type);
             if (is_wp_error($terms)) return $terms;
             if (!$f && !$terms) return self::err('webruno_bad_request', 400, __('Nothing to change: send title, content, excerpt, slug, category_ids or tag_ids.', 'webruno-crm'));
@@ -892,6 +899,60 @@ class Webruno_Content_API {
             foreach ($terms as $tax => $ids) wp_set_object_terms((int) $p->ID, $ids, $tax, false);
             // categories and tags are not part of a revision: the previous ones are returned so they can be set back by hand
             return self::write_result($p, ['revision_before' => $before] + ($terms ? ['previous_terms' => $previous_terms] : []));
+        });
+    }
+
+    /** Shared checks of the two Elementor writes. Returns [post, body] or WP_Error. */
+    private static function elementor_input($request, array $fields) {
+        $p = self::writable_post($request, 'edit_post', false);
+        if (is_wp_error($p)) return $p;
+        $data = self::json_body($request, array_merge(['expected_modified_gmt', 'confirm_live'], $fields));
+        if (is_wp_error($data)) return $data;
+        if (!Webruno_Elementor::active()) return self::err('webruno_conflict', 409, __('Elementor is not active on this site.', 'webruno-crm'));
+        if ($p->post_status === 'trash') return self::err('webruno_conflict', 409, __('This item is in the trash. Restore it first (status route).', 'webruno-crm'));
+        $ok = self::check_expected($p, $data);
+        if (is_wp_error($ok)) return $ok;
+        $ok = self::require_live_confirmation($p, $data);
+        if (is_wp_error($ok)) return $ok;
+        return [$p, $data];
+    }
+
+    public static function route_elementor_add($request) {
+        return self::respond('elementor_add', function ($q) use ($request) {
+            $in = self::elementor_input($request, ['section', 'content']);
+            if (is_wp_error($in)) return $in;
+            list($p, $data) = $in;
+            $built = Webruno_Elementor::is_built($p->ID);
+            if (!$built && trim($p->post_content) !== '') {
+                return self::err('webruno_conflict', 409, __('This page already has content from the normal editor. Elementor would hide it, so nothing was changed.', 'webruno-crm'));
+            }
+            $name = isset($data['section']) && is_string($data['section']) ? $data['section'] : '';
+            $section = Webruno_Elementor::build($name, isset($data['content']) && is_array($data['content']) ? $data['content'] : []);
+            if (is_wp_error($section)) return $section;
+            $elements = $built ? Webruno_Elementor::data($p->ID) : [];
+            $elements[] = $section;
+            $template = (string) get_post_meta($p->ID, '_wp_page_template', true);
+            if (!$built && $p->post_type === 'page' && ($template === '' || $template === 'default')) $template = 'elementor_header_footer';
+            $snap = Webruno_Elementor::snapshot($p);
+            // keep what is already in post_content (it may hold Elementor's own copy) and add the new section's text
+            $content = trim($p->post_content . "\n" . Webruno_Elementor::fallback([$section]));
+            $res = Webruno_Elementor::store($p, (string) wp_json_encode($elements), 'builder', $template, $content);
+            if (is_wp_error($res)) return $res;
+            return self::write_result($p, ['builder' => 'elementor', 'snapshot_id' => $snap, 'sections' => count($elements)]);
+        });
+    }
+
+    public static function route_elementor_restore($request) {
+        return self::respond('elementor_restore', function ($q) use ($request) {
+            $in = self::elementor_input($request, ['snapshot_id']);
+            if (is_wp_error($in)) return $in;
+            list($p, $data) = $in;
+            $s = Webruno_Elementor::find_snapshot($p->ID, isset($data['snapshot_id']) && is_string($data['snapshot_id']) ? $data['snapshot_id'] : '');
+            if (!$s) return self::err('webruno_not_found', 404, __('Not found.', 'webruno-crm'));
+            $before = Webruno_Elementor::snapshot($p);
+            $res = Webruno_Elementor::store($p, $s['data'], $s['mode'], $s['template'], $s['content']);
+            if (is_wp_error($res)) return $res;
+            return self::write_result($p, ['builder' => $s['mode'] === 'builder' ? 'elementor' : 'editor', 'snapshot_id' => $before]);
         });
     }
 

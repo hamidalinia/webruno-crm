@@ -4,7 +4,7 @@ Tags: ai-agent, chatbot, crm, woocommerce, mcp
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
+= 1.8.0 =
+Adds Elementor support for AI-built page sections.
+
 = 1.7.0 =
 Adds the Mani (AI) chat page. Nothing is sent until you write a message.
 
@@ -146,6 +149,9 @@ Security fix: content returned to AI assistants is now sanitised.
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
 == Changelog ==
+
+= 1.8.0 =
+* AI assistant: add ready-made page sections in the block editor or in Elementor (when Elementor is active), with undo.
 
 = 1.7.0 =
 * New: Mani (AI) page in the WordPress admin. Chat with the Webruno AI site manager: it writes pages and posts as drafts, edits step by step and checks SEO. Publishing or changing a live page waits for your approval. Needs a connected Webruno account and "read" / "edit content" switched on.

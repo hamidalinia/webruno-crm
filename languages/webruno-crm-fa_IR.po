@@ -479,3 +479,18 @@ msgstr "مانی صفحه، پست و محصول را به‌صورت پیش‌�
 
 msgid "Open Mani"
 msgstr "باز کردن مانی"
+
+msgid "Unknown section type."
+msgstr "نوع سکشن ناشناخته است."
+
+msgid "This section has no content."
+msgstr "این سکشن محتوایی ندارد."
+
+msgid "Elementor is not active on this site."
+msgstr "المنتور روی این سایت فعال نیست."
+
+msgid "This page already has content from the normal editor. Elementor would hide it, so nothing was changed."
+msgstr "این برگه محتوایی از ویرایشگر معمولی دارد. المنتور آن را پنهان می‌کند، برای همین چیزی تغییر نکرد."
+
+msgid "This page is built with Elementor, so changing its text content would not show. Add or restore Elementor sections instead."
+msgstr "این برگه با المنتور ساخته شده و تغییر متن معمولی آن دیده نمی‌شود. به‌جای آن سکشن المنتور اضافه یا بازگردانی کنید."
