@@ -3,7 +3,7 @@
  * Plugin Name: AI Agents: Support, Webmaster, CRM & Workflow – Webruno
  * Plugin URI: https://webruno.com
  * Description: AI agent for WordPress: free support AI agent and chatbot, webmaster AI agent that builds pages, CRM, workflow automation and more AI agents.
- * Version: 1.8.4
+ * Version: 1.8.5
  * Author: Hamid Alinia - idehweb
  * Author URI: https://idehweb.com
  * Text Domain: webruno-crm
@@ -23,7 +23,7 @@ if (defined('WEBRUNO_CRM_VERSION')) {
     return;
 }
 
-define('WEBRUNO_CRM_VERSION', '1.8.4');
+define('WEBRUNO_CRM_VERSION', '1.8.5');
 define('WEBRUNO_CRM_DIR', plugin_dir_path(__FILE__));
 define('WEBRUNO_CRM_URL', plugin_dir_url(__FILE__));
 define('WEBRUNO_CRM_DEFAULT_DOMAIN', 'webruno.com'); // fallback if nothing is configured yet

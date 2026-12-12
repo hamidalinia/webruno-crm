@@ -1,5 +1,8 @@
 == Changelog ==
 
+= 1.8.5 =
+* New animated icon and new banner. No functional changes.
+
 = 1.8.4 =
 * Updated description. No functional changes.
 

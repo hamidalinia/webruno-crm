@@ -4,7 +4,7 @@ Tags: ai-agent, ai-chatbot, support, crm, workflow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.4
+Stable tag: 1.8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,12 +167,12 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
-= 1.8.4 =
-Updated description. No functional changes.
+= 1.8.5 =
+New animated icon and new banner. No functional changes.
 
 == Changelog ==
 
-= 1.8.4 =
-* Updated description. No functional changes.
+= 1.8.5 =
+* New animated icon and new banner. No functional changes.
 
 Older versions are listed in changelog.txt inside the plugin.
