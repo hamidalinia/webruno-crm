@@ -4,7 +4,7 @@ Tags: ai-chatbot, crm, automation, woocommerce, mcp
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,9 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
+= 1.8.1 =
+Shows your plan, expiry date and AI credit on the Mani page.
+
 = 1.8.0 =
 Adds Elementor support for AI-built page sections.
 
@@ -168,6 +171,9 @@ Security fix: content returned to AI assistants is now sanitised.
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
 == Changelog ==
+
+= 1.8.1 =
+* The Mani page now shows the plan, the expiry date and the remaining AI credit of your Webruno account.
 
 = 1.8.0 =
 * New plugin name and description: AI Chatbot, CRM & Automation.

@@ -494,3 +494,30 @@ msgstr "این برگه محتوایی از ویرایشگر معمولی دار
 
 msgid "This page is built with Elementor, so changing its text content would not show. Add or restore Elementor sections instead."
 msgstr "این برگه با المنتور ساخته شده و تغییر متن معمولی آن دیده نمی‌شود. به‌جای آن سکشن المنتور اضافه یا بازگردانی کنید."
+
+msgid "Plan"
+msgstr "پلن"
+
+msgid "Expires"
+msgstr "انقضا"
+
+msgid "AI credit"
+msgstr "اعتبار هوش مصنوعی"
+
+msgid "%d days left"
+msgstr "%d روز مانده"
+
+msgid "The Webruno plan of this site has expired."
+msgstr "پلن وبرانوی این سایت منقضی شده است."
+
+msgid "Free"
+msgstr "رایگان"
+
+msgid "Growth"
+msgstr "رشد"
+
+msgid "Professional"
+msgstr "حرفه‌ای"
+
+msgid "Advanced"
+msgstr "پیشرفته"

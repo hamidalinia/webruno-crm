@@ -61,6 +61,18 @@ class Webruno_Mani {
                 'offline'     => __('Could not reach Webruno. Please try again in a minute.', 'webruno-crm'),
                 'error'       => __('Something went wrong. Please try again.', 'webruno-crm'),
                 'credit'      => __('The AI credit of your Webruno account is finished.', 'webruno-crm'),
+                'plan'        => __('Plan', 'webruno-crm'),
+                'expires'     => __('Expires', 'webruno-crm'),
+                'credit_left' => __('AI credit', 'webruno-crm'),
+                /* translators: %d: number of days left until the plan expires */
+                'days_left'   => __('%d days left', 'webruno-crm'),
+                'expired'     => __('The Webruno plan of this site has expired.', 'webruno-crm'),
+                'plans'       => [
+                    'free'         => __('Free', 'webruno-crm'),
+                    'growth'       => __('Growth', 'webruno-crm'),
+                    'professional' => __('Professional', 'webruno-crm'),
+                    'advanced'     => __('Advanced', 'webruno-crm'),
+                ],
             ],
         ]);
     }
@@ -74,13 +86,13 @@ class Webruno_Mani {
             return;
         }
         echo '<p class="description">' . esc_html__('Mani creates pages, posts and products as drafts. Publishing, deleting or changing a live page, menus or the header/footer always waits for your approval. In WordPress > Webruno, switch on reading and editing content for Mani to see and change your site.', 'webruno-crm') . '</p>';
-        echo '<div id="webruno-mani" class="webruno-mani" dir="auto"><div class="wm-list" aria-live="polite"></div>'
+        echo '<div id="webruno-mani" class="webruno-mani" dir="auto"><div class="wm-account" hidden></div><div class="wm-list" aria-live="polite"></div>'
             . '<div class="wm-status" hidden></div>'
             . '<div class="wm-form"><textarea class="wm-input" rows="2" maxlength="3000" dir="auto"></textarea><button type="button" class="button button-primary wm-send"></button></div></div>';
         echo '</div>';
     }
 
-    /** One AJAX endpoint, three operations: view (history), send (a message), action (approve / reject / undo). */
+    /** One AJAX endpoint, four operations: account (plan, expiry, AI credit), view (history), send (a message), action (approve / reject / undo). */
     public static function ajax() {
         check_ajax_referer(self::ACTION, 'nonce');
         if (!current_user_can('manage_options')) wp_send_json_error(['code' => 'forbidden'], 403);
@@ -98,7 +110,10 @@ class Webruno_Mani {
             ],
         ];
 
-        if ($op === 'view') {
+        if ($op === 'account') {
+            // plan, expiry and AI credit of the connected site (also answers for an expired site)
+            $res = wp_remote_get(Webruno_Auth::get_api_base() . '/api/account', $args);
+        } elseif ($op === 'view') {
             $res = wp_remote_get($base . '?lang=' . $lang, $args);
         } elseif ($op === 'send') {
             $text = isset($_POST['text']) ? sanitize_textarea_field(wp_unslash($_POST['text'])) : '';
@@ -130,6 +145,16 @@ class Webruno_Mani {
 
     /** Only the fields the screen needs leave this function (the browser never sees the raw reply). */
     private static function clean($op, $d) {
+        if ($op === 'account') {
+            $plan = isset($d['plan']) ? sanitize_key($d['plan']) : 'free';
+            return [
+                'plan'       => in_array($plan, ['free', 'growth', 'professional', 'advanced'], true) ? $plan : 'free',
+                'expireDate' => isset($d['expireDate']) && is_string($d['expireDate']) ? sanitize_text_field($d['expireDate']) : '',
+                'daysLeft'   => isset($d['daysLeft']) && is_numeric($d['daysLeft']) ? (int) $d['daysLeft'] : null,
+                'expired'    => !empty($d['expired']),
+                'aiCredit'   => isset($d['aiCredit']) && is_numeric($d['aiCredit']) ? max(0, (int) $d['aiCredit']) : 0,
+            ];
+        }
         if ($op !== 'view') return ['result' => isset($d['result']) ? sanitize_key($d['result']) : 'ok'];
         $out = ['status' => !empty($d['status']) ? 'running' : '', 'progress' => isset($d['progress']) ? sanitize_text_field($d['progress']) : '', 'messages' => []];
         foreach ((array) ($d['messages'] ?? []) as $m) {

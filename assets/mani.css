@@ -12,3 +12,7 @@
 .wm-status{margin:8px 0;color:#50575e}
 .wm-form{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
 .wm-input{flex:1;resize:vertical}
+.wm-account{background:#f6f7f7;border:1px solid #dcdcde;border-radius:8px;padding:8px 12px;margin-bottom:10px;color:#1d2327;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.wm-account[hidden]{display:none}
+.wm-account.wm-low{border-color:#dba617;background:#fcf9e8}
+.wm-expired{color:#b32d2e}

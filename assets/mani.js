@@ -17,6 +17,25 @@
     var m = { busy: C.s.busy, offline: C.s.offline, no_credit: C.s.credit };
     return m[code] || C.s.error;
   }
+  var acc = root.querySelector('.wm-account');
+  function loadAccount() {
+    if (!acc) return;
+    call('account').then(function (j) {
+      if (!j || !j.success) return;
+      var d = j.data, parts = [];
+      parts.push(C.s.plan + ': ' + ((C.s.plans && C.s.plans[d.plan]) || d.plan));
+      if (d.expireDate) {
+        var dt = new Date(d.expireDate), txt = isNaN(dt.getTime()) ? '' : dt.toLocaleDateString(document.documentElement.lang || undefined);
+        if (txt) parts.push(C.s.expires + ': ' + txt + (!d.expired && d.daysLeft != null ? ' (' + C.s.days_left.replace('%d', d.daysLeft) + ')' : ''));
+      }
+      parts.push(C.s.credit_left + ': ' + d.aiCredit);
+      acc.textContent = '';
+      acc.appendChild(el('span', '', parts.join('  ·  ')));
+      if (d.expired) acc.appendChild(el('strong', 'wm-expired', C.s.expired));
+      acc.classList.toggle('wm-low', d.aiCredit <= 0);
+      acc.hidden = false;
+    });
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function render(d) {
@@ -81,5 +100,6 @@
   }
   btn.addEventListener('click', send);
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
+  loadAccount();
   poll(false);
 })();
