@@ -1,30 +1,42 @@
-=== AI Agent, Chatbot, CRM & Automation – Webruno ===
+=== AI Agents: Support, Webmaster, CRM & Workflow – Webruno ===
 Contributors: glboy
-Tags: ai-chatbot, crm, automation, woocommerce, mcp
+Tags: ai-agent, ai-chatbot, support, crm, workflow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free AI chatbot for WooCommerce, plus CRM and workflow automation with Webruno. Manage your site from Claude or ChatGPT through MCP.
+AI agents for WordPress: a free support AI agent, a webmaster AI agent that builds pages, more AI agents, CRM and workflow.
 
 == Description ==
 
-Webruno CRM adds an AI chatbot, AI agents, CRM and workflow automation to your WordPress site and WooCommerce store:
+Webruno brings a team of AI agents to WordPress. Start with the free support AI agent, then add a webmaster AI agent, other AI agents, a CRM and workflow automation as your business grows.
 
-* **AI chatbot for customer support** that answers visitors from your pages, posts and products (live in minutes with your own Gemini or OpenAI key).
-* **WordPress MCP server access**: manage your site from Claude, ChatGPT, Claude Code or Cursor.
-* **AI page builder help** for the block editor (Gutenberg) and Elementor, and an AI content assistant for posts, SEO text and products.
-* **CRM for leads and WooCommerce orders**, with Contact Form 7 and WPForms.
-* **Workflow automation** in your Webruno account: build workflows, tasks and sales pipelines around your CRM (some features need a paid plan).
+= Support AI Agent for WordPress (free) =
+
+The **support AI agent** is an AI chatbot for your visitors. It answers from your pages, posts and products, can check an order, and hands the visitor to a human when needed. This support AI agent runs with your own AI key and needs no Webruno account.
+
+= Webmaster AI Agent: Mani =
+
+**Mani** is a webmaster AI agent inside wp-admin. Ask this AI agent to write pages and posts as drafts, add sections in Gutenberg or Elementor and check SEO. Nothing goes live without your approval. The webmaster AI agent needs a connected Webruno account and AI credit.
+
+= More AI agents for your business =
+
+In your Webruno account you can activate more AI agents, for example a sales AI agent, an SEO AI agent and a content AI agent. These AI agents are optional paid services.
+
+= CRM and workflow for your AI agents =
+
+Keep leads and WooCommerce orders in the **CRM**, with Contact Form 7 and WPForms support. In your Webruno account, build a **workflow** around the CRM, with tasks and sales pipelines (some workflow and CRM features need a paid plan). Your AI agent, CRM and workflow work together.
+
+You can also manage your WordPress site from Claude, ChatGPT, Claude Code or Cursor through MCP.
 
 The plugin is free and none of its features are locked; the services that need a paid Webruno plan are listed below.
 
-فارسی: چت بات هوش مصنوعی و پشتیبان آنلاین برای وردپرس و ووکامرس، مدیریت سایت با هوش مصنوعی (MCP)، ساخت برگه با گوتنبرگ و المنتور ، CRM و اتوماسیون گردش کار (workflow) وبرانو.
+فارسی: ایجنت هوش مصنوعی برای وردپرس: ایجنت پشتیبان رایگان، ایجنت وب‌مستر (مانی)، ایجنت‌های فروش و سئو، CRM و گردش کار (workflow) وبرانو.
 
-= 1. Support Agent: a free AI chat for your visitors =
+= How the support AI agent works =
 
 * Runs on your own site. You paste your own key for Google Gemini, OpenAI, GapGPT, OpenRouter or any OpenAI-compatible address, so you pay your AI provider directly.
 * Switch each provider on or off and choose the primary one. If it fails, the next provider that is switched on answers instead.
@@ -84,6 +96,15 @@ What the AI can do (only after you switch editing on): create drafts and edit po
 
 == Frequently Asked Questions ==
 
+= What is an AI agent for WordPress? =
+An AI agent does a job for your site. The support AI agent answers visitors, and the webmaster AI agent prepares pages and posts for your approval.
+
+= Which AI agent is free? =
+The support AI agent is free in the plugin and uses your own AI key. The webmaster AI agent and other AI agents use a Webruno account and may need AI credit or a paid plan.
+
+= Can the AI agents work with a CRM and workflow? =
+Yes. Leads from the support AI agent go to the Webruno CRM, where you can build a workflow around them.
+
 = Can I add an AI chatbot to WooCommerce for free? =
 Yes. The chat widget is free and uses your own AI key, so you pay only your AI provider (if it charges). It answers about your products and can check an order after the visitor gives the order number and billing email.
 
@@ -140,6 +161,9 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
+= 1.8.3 =
+New name and description. No functional changes.
+
 = 1.8.2 =
 New plugin name. No functional changes.
 
@@ -174,6 +198,9 @@ Security fix: content returned to AI assistants is now sanitised.
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
 == Changelog ==
+
+= 1.8.3 =
+* New plugin name, tags and description. No functional changes.
 
 = 1.8.2 =
 * New plugin name: AI Agent, Chatbot, CRM & Automation. No functional changes.
