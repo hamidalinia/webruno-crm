@@ -4,7 +4,7 @@ Tags: ai-agent, chatbot, crm, woocommerce, mcp
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,9 +116,13 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 * The plugin also makes a periodic read-only request to fetch a summary count (leads/orders/posts) for display in wp-admin, and opens the full CRM in a new browser tab/window when you click "Open full CRM on Webruno" (no data is exchanged via that link beyond your site ID).
 * Support Agent: when you switch it on with your own key, each chat message a visitor types, the recent messages of that chat, your business info and the public site content (and, if the visitor verifies an order, its status, date, items and total) are sent to the AI providers you switched on, in order, until one answers: Google Gemini (terms https://ai.google.dev/gemini-api/terms, privacy https://policies.google.com/privacy), OpenAI (terms https://openai.com/policies/business-terms/, privacy https://openai.com/policies/row-privacy-policy/), GapGPT at api.gapgpt.ir (terms https://gapgpt.app/rules, privacy https://gapgpt.app/privacy), OpenRouter (terms https://openrouter.ai/terms, privacy https://openrouter.ai/privacy) or the custom address you entered, whose terms you are responsible for. Only providers you switched on with a key are contacted. Nothing is sent while the agent is off. The key is stored encrypted on your site.
 * AI assistants (MCP): if you switch on "read content" and connect an AI app to your Webruno MCP address, the Webruno server sends signed requests to your site's REST API and passes the requested content (posts, pages, media, categories, WooCommerce products and, if you allow editing, your edits) to the AI app you connected, which is a third-party service under its own terms (for example Anthropic's Claude or OpenAI's ChatGPT). Nothing is exposed while both switches are off. Requests are signed, time-limited and cannot be replayed.
+* Mani (AI) page: only when an administrator writes a message there, that message (and the approve / reject / undo buttons the administrator presses) is sent to your Webruno account with your site token, so the Webruno AI can work on your site through the signed content connection above. Nothing is sent otherwise.
 * Service: Webruno (webruno.com / webruno.ir), operated by Idehweb. Terms of Service: https://webruno.com/terms — Privacy Policy: https://webruno.com/privacy
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds the Mani (AI) chat page. Nothing is sent until you write a message.
 
 = 1.6.0 =
 The Hire AI Agents page now introduces Mani, the Webruno AI site manager. Information only.
@@ -142,6 +146,9 @@ Security fix: content returned to AI assistants is now sanitised.
 New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
 
 == Changelog ==
+
+= 1.7.0 =
+* New: Mani (AI) page in the WordPress admin. Chat with the Webruno AI site manager: it writes pages and posts as drafts, edits step by step and checks SEO. Publishing or changing a live page waits for your approval. Needs a connected Webruno account and "read" / "edit content" switched on.
 
 = 1.6.0 =
 * The Hire AI Agents page now introduces Mani, the Webruno AI site manager that builds a site from zero to launch (sections, posts, products, SEO check). Information only; nothing is locked and no data is sent.

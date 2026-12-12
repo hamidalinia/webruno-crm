@@ -25,6 +25,10 @@ class Webruno_Hire_Agents {
     }
 
     private static function button($plan, $label, $class) {
+        if ($plan === 'mani' && class_exists('Webruno_Auth') && Webruno_Auth::is_connected()) {
+            printf('<a class="button %s" href="%s">%s</a>', esc_attr($class), esc_url(admin_url('admin.php?page=' . Webruno_Mani::PAGE)), esc_html__('Open Mani', 'webruno-crm'));
+            return;
+        }
         printf('<a class="button %s" href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_attr($class), esc_url(self::url($plan)), esc_html($label));
     }
 

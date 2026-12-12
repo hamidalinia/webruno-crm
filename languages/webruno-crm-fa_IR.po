@@ -416,3 +416,66 @@ msgstr "ایجنت‌های بیشتر برای تیمت (دسترسی زوده�
 
 msgid "Mani works on websites that run on Webruno: start a new Webruno site, or move your site, and he builds it with you. Your existing WordPress site keeps using the free tools of this plugin. The agent team is an optional external Webruno service in early access: features are being added step by step, not all of them work with WordPress yet, and prices may change. No payment is taken on this page. Everything in this plugin stays free."
 msgstr "مانی روی سایت‌هایی کار می‌کند که روی وبرانو اجرا می‌شوند: یک سایت جدید روی وبرانو بساز یا سایتت را منتقل کن تا با تو بسازدش. سایت وردپرسی فعلی‌ات همچنان از ابزارهای رایگان این افزونه استفاده می‌کند. تیم ایجنت‌ها سرویس اختیاری و بیرونی وبرانو در مرحله‌ی دسترسی زودهنگام است: امکانات مرحله‌به‌مرحله اضافه می‌شوند، همه‌ی آن‌ها هنوز روی وردپرس کار نمی‌کنند و قیمت‌ها ممکن است تغییر کنند. در این صفحه پولی دریافت نمی‌شود. همه‌ی امکانات خود افزونه رایگان می‌ماند."
+
+msgid "Mani, your AI site manager"
+msgstr "مانی، مدیر هوشمند سایتت"
+
+msgid "Mani (AI)"
+msgstr "مانی (هوش مصنوعی)"
+
+msgid "Tell Mani what you want, for example: write a page about our delivery service"
+msgstr "به مانی بگو چه می‌خواهی، مثلاً: یک صفحه دربارهٔ خدمات ارسال ما بنویس"
+
+msgid "Mani is working…"
+msgstr "مانی در حال کار است…"
+
+msgid "Approve"
+msgstr "تأیید"
+
+msgid "Reject"
+msgstr "رد"
+
+msgid "Undo"
+msgstr "برگرداندن"
+
+msgid "Waiting for your approval:"
+msgstr "منتظر تأیید تو:"
+
+msgid "Done:"
+msgstr "انجام شد:"
+
+msgid "Failed:"
+msgstr "ناموفق:"
+
+msgid "You"
+msgstr "تو"
+
+msgid "Mani"
+msgstr "مانی"
+
+msgid "Hi! I am Mani. I can write pages and posts for this site as drafts, fix your SEO and manage your products. Nothing goes live without your approval."
+msgstr "سلام! من مانی‌ام. می‌توانم برای این سایت صفحه و پست را به‌صورت پیش‌نویس بنویسم، سئو را درست کنم و محصولاتت را مدیریت کنم. هیچ چیزی بدون تأیید تو منتشر نمی‌شود."
+
+msgid "Mani is still busy with your previous message. Please wait a moment."
+msgstr "مانی هنوز با پیام قبلی‌ات مشغول است. کمی صبر کن."
+
+msgid "Could not reach Webruno. Please try again in a minute."
+msgstr "ارتباط با وبرانو برقرار نشد. یک دقیقه دیگر دوباره تلاش کن."
+
+msgid "Something went wrong. Please try again."
+msgstr "مشکلی پیش آمد. دوباره تلاش کن."
+
+msgid "The AI credit of your Webruno account is finished."
+msgstr "اعتبار هوش مصنوعی حساب وبرانوی تو تمام شده است."
+
+msgid "Connect this site to your Webruno account first, then Mani can work on it."
+msgstr "اول این سایت را به حساب وبرانوی خودت وصل کن تا مانی بتواند رویش کار کند."
+
+msgid "Connect now"
+msgstr "اتصال"
+
+msgid "Mani creates pages, posts and products as drafts. Publishing, deleting or changing a live page, menus or the header/footer always waits for your approval. In WordPress > Webruno, switch on reading and editing content for Mani to see and change your site."
+msgstr "مانی صفحه، پست و محصول را به‌صورت پیش‌نویس می‌سازد. انتشار، حذف یا تغییر صفحهٔ زنده، منوها و هدر/فوتر همیشه منتظر تأیید تو می‌ماند. در وردپرس > وبرانو، خواندن و ویرایش محتوا را روشن کن تا مانی بتواند سایتت را ببیند و تغییر بدهد."
+
+msgid "Open Mani"
+msgstr "باز کردن مانی"
