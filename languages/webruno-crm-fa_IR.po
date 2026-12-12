@@ -368,3 +368,51 @@ msgstr "ماه"
 
 msgid "The agent team is an optional external Webruno service in early access: features are being added step by step, not all of them work with WordPress yet, and prices may change. No payment is taken on this page. Everything in this plugin stays free."
 msgstr "تیم ایجنت‌ها سرویس اختیاری و بیرونی وبرانو در مرحله‌ی دسترسی زودهنگام است: امکانات مرحله‌به‌مرحله اضافه می‌شوند، همه‌ی آن‌ها هنوز روی وردپرس کار نمی‌کنند و قیمت‌ها ممکن است تغییر کنند. در این صفحه پولی دریافت نمی‌شود. همه‌ی امکانات خود افزونه رایگان می‌ماند."
+
+msgid "Your whole website, from zero to launch, with Mani"
+msgstr "کل سایتت، از صفر تا راه‌اندازی، با مانی"
+
+msgid "Mani is the AI site manager of Webruno. Tell him about your business and he builds your pages section by section, writes your posts and products step by step, and checks SEO and marketing before anything goes live. You approve every important change."
+msgstr "مانی مدیر هوشمند سایت وبرانو است. کسب‌وکارت را بگو؛ او صفحه‌ها را سکشن‌به‌سکشن می‌سازد، پست‌ها و محصولات را قدم‌به‌قدم می‌نویسد و قبل از انتشار سئو و بازاریابی را بررسی می‌کند. هر تغییر مهم با تأیید خودت انجام می‌شود."
+
+msgid "Start with Mani"
+msgstr "شروع با مانی"
+
+msgid "How Mani builds your site"
+msgstr "مانی سایتت را چطور می‌سازد"
+
+msgid "Tell him your business"
+msgstr "کسب‌وکارت را به او بگو"
+
+msgid "Describe what you sell and who your customers are, in plain words."
+msgstr "با زبان ساده بگو چه می‌فروشی و مشتری‌هایت چه کسانی‌اند."
+
+msgid "Professional pages, section by section"
+msgstr "صفحه‌های حرفه‌ای، سکشن‌به‌سکشن"
+
+msgid "Hero, benefits, steps, products, FAQ and a call to action, built one section at a time instead of one big guess."
+msgstr "هیرو، مزایا، مراحل، محصولات، سوالات متداول و دعوت به اقدام؛ هر کدام جداگانه ساخته می‌شود، نه یک‌جا و حدسی."
+
+msgid "Posts and products, little by little"
+msgstr "پست و محصول، کم‌کم و دقیق"
+
+msgid "He starts a draft and completes it in small steps, so every article and product page is accurate."
+msgstr "او اول پیش‌نویس می‌سازد و در قدم‌های کوچک کاملش می‌کند تا هر مقاله و صفحهٔ محصول دقیق باشد."
+
+msgid "SEO and marketing check"
+msgstr "بررسی سئو و بازاریابی"
+
+msgid "Titles, descriptions, headings, internal links and buttons are checked and fixed before publishing."
+msgstr "عنوان، توضیحات، سرتیترها، لینک‌های داخلی و دکمه‌ها قبل از انتشار بررسی و اصلاح می‌شوند."
+
+msgid "You stay in control"
+msgstr "کنترل دست خودت است"
+
+msgid "New pages start as drafts, important changes wait for your approval, and you can undo them."
+msgstr "صفحه‌های جدید پیش‌نویس‌اند، تغییرات مهم منتظر تأیید تو می‌مانند و می‌توانی برشان گردانی."
+
+msgid "More agents for your team (early access)"
+msgstr "ایجنت‌های بیشتر برای تیمت (دسترسی زودهنگام)"
+
+msgid "Mani works on websites that run on Webruno: start a new Webruno site, or move your site, and he builds it with you. Your existing WordPress site keeps using the free tools of this plugin. The agent team is an optional external Webruno service in early access: features are being added step by step, not all of them work with WordPress yet, and prices may change. No payment is taken on this page. Everything in this plugin stays free."
+msgstr "مانی روی سایت‌هایی کار می‌کند که روی وبرانو اجرا می‌شوند: یک سایت جدید روی وبرانو بساز یا سایتت را منتقل کن تا با تو بسازدش. سایت وردپرسی فعلی‌ات همچنان از ابزارهای رایگان این افزونه استفاده می‌کند. تیم ایجنت‌ها سرویس اختیاری و بیرونی وبرانو در مرحله‌ی دسترسی زودهنگام است: امکانات مرحله‌به‌مرحله اضافه می‌شوند، همه‌ی آن‌ها هنوز روی وردپرس کار نمی‌کنند و قیمت‌ها ممکن است تغییر کنند. در این صفحه پولی دریافت نمی‌شود. همه‌ی امکانات خود افزونه رایگان می‌ماند."

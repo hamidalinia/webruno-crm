@@ -45,6 +45,13 @@ class Webruno_Hire_Agents {
             array('business', __('Business', 'webruno-crm'), '$100', false, array(__('Everything in Pro', 'webruno-crm'), __('Build your own custom agents', 'webruno-crm'), __('Higher usage', 'webruno-crm'))),
         );
         $cta = __('Request early access', 'webruno-crm');
+        $steps = array(
+            array('💬', __('Tell him your business', 'webruno-crm'), __('Describe what you sell and who your customers are, in plain words.', 'webruno-crm')),
+            array('🧱', __('Professional pages, section by section', 'webruno-crm'), __('Hero, benefits, steps, products, FAQ and a call to action, built one section at a time instead of one big guess.', 'webruno-crm')),
+            array('✍️', __('Posts and products, little by little', 'webruno-crm'), __('He starts a draft and completes it in small steps, so every article and product page is accurate.', 'webruno-crm')),
+            array('🔍', __('SEO and marketing check', 'webruno-crm'), __('Titles, descriptions, headings, internal links and buttons are checked and fixed before publishing.', 'webruno-crm')),
+            array('✅', __('You stay in control', 'webruno-crm'), __('New pages start as drafts, important changes wait for your approval, and you can undo them.', 'webruno-crm')),
+        );
         ?>
         <div class="wrap wr-hire">
             <style>
@@ -64,12 +71,23 @@ class Webruno_Hire_Agents {
                 .wr-hire .wr-note{color:#646970;margin-top:20px}
             </style>
             <div class="wr-hero">
-                <h1><?php esc_html_e('Hire an AI team for your website', 'webruno-crm'); ?></h1>
-                <p><?php esc_html_e('Tell your agents what you want. They find SEO problems, write content and help you run your site. We are opening early access now.', 'webruno-crm'); ?></p>
-                <?php self::button('hero', $cta, 'button-primary button-hero'); ?>
+                <h1><?php esc_html_e('Your whole website, from zero to launch, with Mani', 'webruno-crm'); ?></h1>
+                <p><?php esc_html_e('Mani is the AI site manager of Webruno. Tell him about your business and he builds your pages section by section, writes your posts and products step by step, and checks SEO and marketing before anything goes live. You approve every important change.', 'webruno-crm'); ?></p>
+                <?php self::button('mani', __('Start with Mani', 'webruno-crm'), 'button-primary button-hero'); ?>
             </div>
 
-            <h2><?php esc_html_e('Meet your team', 'webruno-crm'); ?></h2>
+            <h2><?php esc_html_e('How Mani builds your site', 'webruno-crm'); ?></h2>
+            <div class="wr-grid">
+                <?php foreach ($steps as $s) : ?>
+                    <div class="wr-card">
+                        <span class="wr-icon" aria-hidden="true"><?php echo esc_html($s[0]); ?></span>
+                        <h3><?php echo esc_html($s[1]); ?></h3>
+                        <p><?php echo esc_html($s[2]); ?></p>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <h2><?php esc_html_e('More agents for your team (early access)', 'webruno-crm'); ?></h2>
             <div class="wr-grid">
                 <?php foreach ($agents as $a) : ?>
                     <div class="wr-card">
@@ -96,7 +114,7 @@ class Webruno_Hire_Agents {
                 <?php endforeach; ?>
             </div>
 
-            <p class="wr-note"><?php esc_html_e('The agent team is an optional external Webruno service in early access: features are being added step by step, not all of them work with WordPress yet, and prices may change. No payment is taken on this page. Everything in this plugin stays free.', 'webruno-crm'); ?></p>
+            <p class="wr-note"><?php esc_html_e('Mani works on websites that run on Webruno: start a new Webruno site, or move your site, and he builds it with you. Your existing WordPress site keeps using the free tools of this plugin. The agent team is an optional external Webruno service in early access: features are being added step by step, not all of them work with WordPress yet, and prices may change. No payment is taken on this page. Everything in this plugin stays free.', 'webruno-crm'); ?></p>
         </div>
         <?php
     }
