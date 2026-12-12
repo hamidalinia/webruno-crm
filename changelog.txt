@@ -1,0 +1,68 @@
+== Changelog ==
+
+= 1.8.4 =
+* Updated description. No functional changes.
+
+= 1.8.3 =
+* New plugin name, tags and description. No functional changes.
+
+= 1.8.2 =
+* New plugin name: AI Agent, Chatbot, CRM & Automation. No functional changes.
+
+= 1.8.1 =
+* The Mani page now shows the plan, the expiry date and the remaining AI credit of your Webruno account.
+
+= 1.8.0 =
+* New plugin name and description: AI Chatbot, CRM & Automation.
+* AI assistant: add ready-made page sections in the block editor or in Elementor (when Elementor is active), with undo.
+
+= 1.7.0 =
+* New: Mani (AI) page in the WordPress admin. Chat with the Webruno AI site manager: it writes pages and posts as drafts, edits step by step and checks SEO. Publishing or changing a live page waits for your approval. Needs a connected Webruno account and "read" / "edit content" switched on.
+
+= 1.6.0 =
+* The Hire AI Agents page now introduces Mani, the Webruno AI site manager that builds a site from zero to launch (sections, posts, products, SEO check). Information only; nothing is locked and no data is sent.
+
+= 1.5.0 =
+* New: "Hire AI Agents" page with information about the optional, external Webruno AI agents (early access). It only links to Webruno; no data is sent and nothing in the plugin is locked
+
+= 1.4.0 =
+* New: "Test" button next to each AI provider key; it checks the typed or saved key without saving anything
+* New: Persian (fa_IR) translation included for the Support Agent and notices
+* Improved: readme with setup steps, model advice and Persian FAQ
+
+= 1.3.0 =
+* New: GapGPT and OpenRouter as AI providers for the Support Agent
+* New: each provider has its own switch, key and model; choose a primary provider and the next one switched on answers if it fails
+* Your 1.2.x key and model are migrated automatically
+
+= 1.2.0 =
+* Plugin now centres on AI agents: the new Support Agent and smart site management through MCP
+* Fixed: installing a second copy of the plugin no longer causes a fatal error; a notice is shown instead
+* New: Support Agent, a free AI chat widget that runs on your site with your own Gemini, OpenAI or OpenAI-compatible key
+* Answers come from public posts, pages and products and the business info you write; order status is shared only after the visitor gives the order number and billing email
+* Rate limits per visitor, a daily message limit, a "talk to a human" form that creates a lead
+
+
+= 1.1.1 =
+Security: content returned to AI assistants is now sanitised like content written by them.
+Fixed: contributors can list their own drafts.
+Changed: removed the locked preview, the upgrade notice and the broken pricing links; the dashboard now says clearly what is free.
+
+= 1.1.0 =
+* New: AI assistant access through MCP (Claude, ChatGPT, Claude Code, Cursor) with a "Connect to AI" page that shows your MCP address and setup steps
+* New: signed, read-only content API (posts, pages, categories, media, WooCommerce products); separate editing switch, both off by default
+* New: AI editing of posts, pages, categories, tags, simple and variable WooCommerce products, navigation menus and block-theme header/footer, with revisions and confirmation for live changes and permanent deletes
+* Security: every request is signed and protected against replay; nonce and audit tables are removed on uninstall
+* Fixed: prepared SQL and nonce notes reported by Plugin Check
+* Readme: clarified the free trial for AI features and the external services
+
+= 1.0.4 =
+* Free-tier CRM dashboard: revenue chart, customer table, top products, VIP tagging, notes, and one-click customer emails
+* Fixed WordPress.org plugin check errors: missing translator comments, unescaped output, unprepared SQL, direct filesystem calls
+* Bumped tested-up-to and synced version numbers
+
+= 1.0.2 =
+* Enqueue bulk sync JS properly instead of inline script tag
+
+= 1.0.0 =
+* Initial release: connect flow, native wp-admin summary panel, order/lead/post/user sync, webhook receiver.

@@ -4,31 +4,31 @@ Tags: ai-agent, ai-chatbot, support, crm, workflow
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.3
+Stable tag: 1.8.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI agents for WordPress: a free support AI agent, a webmaster AI agent that builds pages, more AI agents, CRM and workflow.
+AI agent for WordPress: free support AI agent and chatbot, webmaster AI agent that builds pages, CRM, workflow automation and more AI agents.
 
 == Description ==
 
-Webruno brings a team of AI agents to WordPress. Start with the free support AI agent, then add a webmaster AI agent, other AI agents, a CRM and workflow automation as your business grows.
+Webruno brings a team of AI agents to WordPress. Start with the free WordPress support AI agent and chatbot, then add a webmaster AI agent, other AI agents, a CRM and workflow automation as your WordPress business grows.
 
 = Support AI Agent for WordPress (free) =
 
-The **support AI agent** is an AI chatbot for your visitors. It answers from your pages, posts and products, can check an order, and hands the visitor to a human when needed. This support AI agent runs with your own AI key and needs no Webruno account.
+The **support AI agent** is a WordPress AI chatbot for your visitors. The chatbot answers from your WordPress pages, posts and products, can check an order, and hands the visitor to a human when needed. This support AI agent runs with your own AI key and needs no Webruno account.
 
 = Webmaster AI Agent: Mani =
 
-**Mani** is a webmaster AI agent inside wp-admin. Ask this AI agent to write pages and posts as drafts, add sections in Gutenberg or Elementor and check SEO. Nothing goes live without your approval. The webmaster AI agent needs a connected Webruno account and AI credit.
+**Mani** is a webmaster AI agent for WordPress, inside wp-admin. Ask this AI agent to write pages and posts as drafts, add sections in Gutenberg or Elementor and check SEO. Nothing goes live without your approval. The webmaster AI agent needs a connected Webruno account and AI credit.
 
 = More AI agents for your business =
 
-In your Webruno account you can activate more AI agents, for example a sales AI agent, an SEO AI agent and a content AI agent. These AI agents are optional paid services.
+In your Webruno account you can activate more AI agents for your WordPress site, for example a sales AI agent, an SEO AI agent and a content AI agent. These AI agents are optional paid services.
 
-= CRM and workflow for your AI agents =
+= CRM and workflow automation for your AI agents =
 
-Keep leads and WooCommerce orders in the **CRM**, with Contact Form 7 and WPForms support. In your Webruno account, build a **workflow** around the CRM, with tasks and sales pipelines (some workflow and CRM features need a paid plan). Your AI agent, CRM and workflow work together.
+Keep leads and WooCommerce orders in the **CRM**, with Contact Form 7 and WPForms support. In your Webruno account, build a **workflow** around the CRM, with tasks and sales pipelines (some workflow and CRM features need a paid plan). Your WordPress AI agent, chatbot, CRM and workflow automation work together.
 
 You can also manage your WordPress site from Claude, ChatGPT, Claude Code or Cursor through MCP.
 
@@ -96,6 +96,12 @@ What the AI can do (only after you switch editing on): create drafts and edit po
 
 == Frequently Asked Questions ==
 
+= Is this an AI chatbot for WordPress? =
+Yes. The support AI agent is a WordPress chatbot that runs on your own site with your own AI key.
+
+= Does it offer workflow automation for WordPress? =
+Yes, in your Webruno account: workflow automation around the CRM leads and orders that your WordPress site sends. Some automation features need a paid plan.
+
 = What is an AI agent for WordPress? =
 An AI agent does a job for your site. The support AI agent answers visitors, and the webmaster AI agent prepares pages and posts for your approval.
 
@@ -161,104 +167,12 @@ This plugin connects to your chosen Webruno domain (webruno.com, webruno.ir, or 
 
 == Upgrade Notice ==
 
-= 1.8.3 =
-New name and description. No functional changes.
-
-= 1.8.2 =
-New plugin name. No functional changes.
-
-= 1.8.1 =
-Shows your plan, expiry date and AI credit on the Mani page.
-
-= 1.8.0 =
-Adds Elementor support for AI-built page sections.
-
-= 1.7.0 =
-Adds the Mani (AI) chat page. Nothing is sent until you write a message.
-
-= 1.6.0 =
-The Hire AI Agents page now introduces Mani, the Webruno AI site manager. Information only.
-
-= 1.5.0 =
-New: an information page about the optional Webruno AI agents (early access). No settings change.
-
-= 1.4.0 =
-New: Test button for every AI key and a Persian translation. No settings change.
-
-= 1.3.0 =
-New: GapGPT and OpenRouter, and you choose which AI providers are on. Your saved Support Agent key is moved over automatically.
-
-= 1.2.0 =
-New: free Support Agent chat. It is off until you add your own AI key and switch it on.
-
-= 1.1.1 =
-Security fix: content returned to AI assistants is now sanitised.
-
-= 1.1.0 =
-New: connect an AI assistant to your site through MCP. Both access switches are off by default after updating.
+= 1.8.4 =
+Updated description. No functional changes.
 
 == Changelog ==
 
-= 1.8.3 =
-* New plugin name, tags and description. No functional changes.
+= 1.8.4 =
+* Updated description. No functional changes.
 
-= 1.8.2 =
-* New plugin name: AI Agent, Chatbot, CRM & Automation. No functional changes.
-
-= 1.8.1 =
-* The Mani page now shows the plan, the expiry date and the remaining AI credit of your Webruno account.
-
-= 1.8.0 =
-* New plugin name and description: AI Chatbot, CRM & Automation.
-* AI assistant: add ready-made page sections in the block editor or in Elementor (when Elementor is active), with undo.
-
-= 1.7.0 =
-* New: Mani (AI) page in the WordPress admin. Chat with the Webruno AI site manager: it writes pages and posts as drafts, edits step by step and checks SEO. Publishing or changing a live page waits for your approval. Needs a connected Webruno account and "read" / "edit content" switched on.
-
-= 1.6.0 =
-* The Hire AI Agents page now introduces Mani, the Webruno AI site manager that builds a site from zero to launch (sections, posts, products, SEO check). Information only; nothing is locked and no data is sent.
-
-= 1.5.0 =
-* New: "Hire AI Agents" page with information about the optional, external Webruno AI agents (early access). It only links to Webruno; no data is sent and nothing in the plugin is locked
-
-= 1.4.0 =
-* New: "Test" button next to each AI provider key; it checks the typed or saved key without saving anything
-* New: Persian (fa_IR) translation included for the Support Agent and notices
-* Improved: readme with setup steps, model advice and Persian FAQ
-
-= 1.3.0 =
-* New: GapGPT and OpenRouter as AI providers for the Support Agent
-* New: each provider has its own switch, key and model; choose a primary provider and the next one switched on answers if it fails
-* Your 1.2.x key and model are migrated automatically
-
-= 1.2.0 =
-* Plugin now centres on AI agents: the new Support Agent and smart site management through MCP
-* Fixed: installing a second copy of the plugin no longer causes a fatal error; a notice is shown instead
-* New: Support Agent, a free AI chat widget that runs on your site with your own Gemini, OpenAI or OpenAI-compatible key
-* Answers come from public posts, pages and products and the business info you write; order status is shared only after the visitor gives the order number and billing email
-* Rate limits per visitor, a daily message limit, a "talk to a human" form that creates a lead
-
-
-= 1.1.1 =
-Security: content returned to AI assistants is now sanitised like content written by them.
-Fixed: contributors can list their own drafts.
-Changed: removed the locked preview, the upgrade notice and the broken pricing links; the dashboard now says clearly what is free.
-
-= 1.1.0 =
-* New: AI assistant access through MCP (Claude, ChatGPT, Claude Code, Cursor) with a "Connect to AI" page that shows your MCP address and setup steps
-* New: signed, read-only content API (posts, pages, categories, media, WooCommerce products); separate editing switch, both off by default
-* New: AI editing of posts, pages, categories, tags, simple and variable WooCommerce products, navigation menus and block-theme header/footer, with revisions and confirmation for live changes and permanent deletes
-* Security: every request is signed and protected against replay; nonce and audit tables are removed on uninstall
-* Fixed: prepared SQL and nonce notes reported by Plugin Check
-* Readme: clarified the free trial for AI features and the external services
-
-= 1.0.4 =
-* Free-tier CRM dashboard: revenue chart, customer table, top products, VIP tagging, notes, and one-click customer emails
-* Fixed WordPress.org plugin check errors: missing translator comments, unescaped output, unprepared SQL, direct filesystem calls
-* Bumped tested-up-to and synced version numbers
-
-= 1.0.2 =
-* Enqueue bulk sync JS properly instead of inline script tag
-
-= 1.0.0 =
-* Initial release: connect flow, native wp-admin summary panel, order/lead/post/user sync, webhook receiver.
+Older versions are listed in changelog.txt inside the plugin.
