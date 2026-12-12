@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: AI Chatbot, CRM & Automation for WooCommerce – Webruno
+ * Plugin Name: AI Agent, Chatbot, CRM & Automation – Webruno
  * Plugin URI: https://webruno.com
  * Description: Free AI chatbot for WooCommerce, plus CRM and workflow automation with Webruno. Manage your site from Claude or ChatGPT through MCP.
- * Version: 1.8.1
+ * Version: 1.8.2
  * Author: Hamid Alinia - idehweb
  * Author URI: https://idehweb.com
  * Text Domain: webruno-crm
@@ -23,7 +23,7 @@ if (defined('WEBRUNO_CRM_VERSION')) {
     return;
 }
 
-define('WEBRUNO_CRM_VERSION', '1.8.1');
+define('WEBRUNO_CRM_VERSION', '1.8.2');
 define('WEBRUNO_CRM_DIR', plugin_dir_path(__FILE__));
 define('WEBRUNO_CRM_URL', plugin_dir_url(__FILE__));
 define('WEBRUNO_CRM_DEFAULT_DOMAIN', 'webruno.com'); // fallback if nothing is configured yet
