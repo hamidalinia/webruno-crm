@@ -40,41 +40,71 @@ class Webruno_Mani {
     public static function enqueue($hook) {
         if ($hook !== self::$hook) return;
         wp_enqueue_style('webruno-mani', WEBRUNO_CRM_URL . 'assets/mani.css', [], WEBRUNO_CRM_VERSION);
-        wp_enqueue_script('webruno-mani', WEBRUNO_CRM_URL . 'assets/mani.js', [], WEBRUNO_CRM_VERSION, true);
+        wp_enqueue_script('webruno-mani-core', WEBRUNO_CRM_URL . 'assets/mani-core.js', [], WEBRUNO_CRM_VERSION, true);
+        wp_enqueue_script('webruno-mani', WEBRUNO_CRM_URL . 'assets/mani.js', ['webruno-mani-core'], WEBRUNO_CRM_VERSION, true);
         wp_localize_script('webruno-mani', 'WebrunoMani', [
-            'ajax'  => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce(self::ACTION),
-            's'     => [
-                'placeholder' => __('Tell Mani what you want, for example: write a page about our delivery service', 'webruno-crm'),
-                'send'        => __('Send', 'webruno-crm'),
-                'working'     => __('Mani is working…', 'webruno-crm'),
-                'approve'     => __('Approve', 'webruno-crm'),
-                'reject'      => __('Reject', 'webruno-crm'),
-                'undo'        => __('Undo', 'webruno-crm'),
-                'waiting'     => __('Waiting for your approval:', 'webruno-crm'),
-                'done'        => __('Done:', 'webruno-crm'),
-                'failed'      => __('Failed:', 'webruno-crm'),
-                'you'         => __('You', 'webruno-crm'),
-                'mani'        => __('Mani', 'webruno-crm'),
-                'empty'       => __('Hi! I am Mani. I can write pages and posts for this site as drafts, fix your SEO and manage your products. Nothing goes live without your approval.', 'webruno-crm'),
-                'busy'        => __('Mani is still busy with your previous message. Please wait a moment.', 'webruno-crm'),
-                'offline'     => __('Could not reach Webruno. Please try again in a minute.', 'webruno-crm'),
-                'error'       => __('Something went wrong. Please try again.', 'webruno-crm'),
-                'credit'      => __('The AI credit of your Webruno account is finished.', 'webruno-crm'),
-                'plan'        => __('Plan', 'webruno-crm'),
-                'expires'     => __('Expires', 'webruno-crm'),
-                'credit_left' => __('AI credit', 'webruno-crm'),
-                /* translators: %d: number of days left until the plan expires */
-                'days_left'   => __('%d days left', 'webruno-crm'),
-                'expired'     => __('The Webruno plan of this site has expired.', 'webruno-crm'),
-                'plans'       => [
-                    'free'         => __('Free', 'webruno-crm'),
-                    'growth'       => __('Growth', 'webruno-crm'),
-                    'professional' => __('Professional', 'webruno-crm'),
-                    'advanced'     => __('Advanced', 'webruno-crm'),
-                ],
-            ],
+            'ajax'       => admin_url('admin-ajax.php'),
+            'nonce'      => wp_create_nonce(self::ACTION),
+            'upgradeUrl' => esc_url_raw(Webruno_Auth::get_api_base() . '/'),
+            's'          => self::strings(),
         ]);
+    }
+
+    /** Every text of the screen, translatable. */
+    private static function strings() {
+        return [
+            'placeholder' => __('Tell Mani what you want, for example: write a page about our delivery service', 'webruno-crm'),
+            'placeholder_short' => __('Tell Mani what you want…', 'webruno-crm'),
+            'send'        => __('Send', 'webruno-crm'),
+            'hint'      => __('Enter to send, Shift+Enter for a new line', 'webruno-crm'),
+            'working'     => __('Mani is working…', 'webruno-crm'),
+            'thinking'    => __('Mani is thinking…', 'webruno-crm'),
+            'thought'     => __('Thought it through', 'webruno-crm'),
+            /* translators: %d: number of steps Mani finished */
+            'steps_done'  => __('Steps done: %d', 'webruno-crm'),
+            /* translators: %d: number of seconds */
+            'seconds'     => __('%d s', 'webruno-crm'),
+            'approve'     => __('Approve', 'webruno-crm'),
+            'reject'      => __('Reject', 'webruno-crm'),
+            'approved'    => __('Approved.', 'webruno-crm'),
+            'rejected'    => __('Rejected.', 'webruno-crm'),
+            'undo'        => __('Undo', 'webruno-crm'),
+            'undone'      => __('Undone.', 'webruno-crm'),
+            'irreversible' => __('cannot be undone', 'webruno-crm'),
+            'waiting'     => __('Waiting for your approval:', 'webruno-crm'),
+            'mani'        => __('Mani', 'webruno-crm'),
+            'subtitle'    => __('Your AI site manager. Drafts first, nothing goes live without your approval.', 'webruno-crm'),
+            'empty_title' => __('What should Mani do for your site?', 'webruno-crm'),
+            'empty_text'  => __('Hi! I am Mani. I can write pages and posts for this site as drafts, fix your SEO and manage your products. Nothing goes live without your approval.', 'webruno-crm'),
+            'about'       => __('Mani creates pages, posts and products as drafts. Publishing, deleting or changing a live page, menus or the header/footer always waits for your approval. In WordPress > Webruno, switch on reading and editing content for Mani to see and change your site.', 'webruno-crm'),
+            'suggestions' => [
+                __('Write a page about our services', 'webruno-crm'),
+                __('Check the SEO of my pages and fix what is missing', 'webruno-crm'),
+                __('Write a blog post about our latest product', 'webruno-crm'),
+                __('What should I improve on this site first?', 'webruno-crm'),
+            ],
+            'jump'        => __('Latest messages', 'webruno-crm'),
+            'copy'        => __('Copy', 'webruno-crm'),
+            'copied'      => __('Copied', 'webruno-crm'),
+            'dismiss'     => __('Dismiss', 'webruno-crm'),
+            'upgrade'     => __('Open your Webruno account', 'webruno-crm'),
+            'busy'        => __('Mani is still busy with your previous message. Please wait a moment.', 'webruno-crm'),
+            'offline'     => __('Could not reach Webruno. Please try again in a minute.', 'webruno-crm'),
+            'error'       => __('Something went wrong. Please try again.', 'webruno-crm'),
+            'credit'      => __('The AI credit of your Webruno account is finished.', 'webruno-crm'),
+            'plan'        => __('Plan', 'webruno-crm'),
+            'expires'     => __('Expires', 'webruno-crm'),
+            'credit_left' => __('AI credit', 'webruno-crm'),
+            /* translators: %d: number of days left until the plan expires */
+            'days_left'   => __('%d days left', 'webruno-crm'),
+            'expired'     => __('The Webruno plan of this site has expired.', 'webruno-crm'),
+            'plans'       => [
+                'free'         => __('Free', 'webruno-crm'),
+                'growth'       => __('Growth', 'webruno-crm'),
+                'professional' => __('Professional', 'webruno-crm'),
+                'advanced'     => __('Advanced', 'webruno-crm'),
+            ],
+        ];
     }
 
     public static function render() {
@@ -85,10 +115,8 @@ class Webruno_Mani {
                 . '<a href="' . esc_url(admin_url('admin.php?page=webruno-crm')) . '">' . esc_html__('Connect now', 'webruno-crm') . '</a></p></div></div>';
             return;
         }
-        echo '<p class="description">' . esc_html__('Mani creates pages, posts and products as drafts. Publishing, deleting or changing a live page, menus or the header/footer always waits for your approval. In WordPress > Webruno, switch on reading and editing content for Mani to see and change your site.', 'webruno-crm') . '</p>';
-        echo '<div id="webruno-mani" class="webruno-mani" dir="auto"><div class="wm-account" hidden></div><div class="wm-list" aria-live="polite"></div>'
-            . '<div class="wm-status" hidden></div>'
-            . '<div class="wm-form"><textarea class="wm-input" rows="2" maxlength="3000" dir="auto"></textarea><button type="button" class="button button-primary wm-send"></button></div></div>';
+        // the screen itself is built by assets/mani.js; without JavaScript this sentence is all that shows
+        echo '<div id="webruno-mani" class="webruno-mani" dir="auto"><noscript>' . esc_html__('Mani needs JavaScript. Please enable it in your browser.', 'webruno-crm') . '</noscript></div>';
         echo '</div>';
     }
 
@@ -143,8 +171,32 @@ class Webruno_Mani {
         wp_send_json_success(self::clean($op, $data));
     }
 
+    /** One step of the agent's work ("what Mani does now"): only plain, length-limited fields leave this function. */
+    public static function clean_step($s) {
+        if (!is_array($s)) return null;
+        $status = isset($s['status']) ? sanitize_key($s['status']) : 'ok';
+        return [
+            'kind'    => (isset($s['kind']) && $s['kind'] === 'tool') ? 'tool' : 'think',
+            'label'   => mb_substr(sanitize_text_field(isset($s['label']) ? (string) $s['label'] : ''), 0, 200),
+            'say'     => mb_substr(sanitize_text_field(isset($s['say']) ? (string) $s['say'] : ''), 0, 300),
+            'detail'  => mb_substr(sanitize_text_field(isset($s['detail']) ? (string) $s['detail'] : ''), 0, 300),
+            'summary' => mb_substr(sanitize_text_field(isset($s['summary']) ? (string) $s['summary'] : ''), 0, 300),
+            'status'  => in_array($status, ['running', 'ok', 'error', 'waiting'], true) ? $status : 'ok',
+            'ms'      => (isset($s['ms']) && is_numeric($s['ms'])) ? max(0, min(3600000, (int) $s['ms'])) : 0,
+        ];
+    }
+
+    private static function clean_steps($list, $max) {
+        $out = [];
+        foreach (array_slice(is_array($list) ? $list : [], 0, $max) as $s) {
+            $row = self::clean_step($s);
+            if ($row && $row['label'] !== '') $out[] = $row;
+        }
+        return $out;
+    }
+
     /** Only the fields the screen needs leave this function (the browser never sees the raw reply). */
-    private static function clean($op, $d) {
+    public static function clean($op, $d) {
         if ($op === 'account') {
             $plan = isset($d['plan']) ? sanitize_key($d['plan']) : 'free';
             return [
@@ -156,17 +208,26 @@ class Webruno_Mani {
             ];
         }
         if ($op !== 'view') return ['result' => isset($d['result']) ? sanitize_key($d['result']) : 'ok'];
-        $out = ['status' => !empty($d['status']) ? 'running' : '', 'progress' => isset($d['progress']) ? sanitize_text_field($d['progress']) : '', 'messages' => []];
+        $live = (isset($d['live']) && is_array($d['live']) && isset($d['live']['steps'])) ? $d['live']['steps'] : [];
+        $out = [
+            'status'   => !empty($d['status']) ? 'running' : '',
+            'progress' => isset($d['progress']) ? sanitize_text_field($d['progress']) : '',
+            'live'     => self::clean_steps($live, 60),
+            'agent'    => (isset($d['agent']['name']) && is_string($d['agent']['name'])) ? mb_substr(sanitize_text_field($d['agent']['name']), 0, 60) : '',
+            'messages' => [],
+        ];
         foreach ((array) ($d['messages'] ?? []) as $m) {
             if (!is_array($m)) continue;
             $meta = isset($m['meta']) && is_array($m['meta']) ? $m['meta'] : [];
+            $undo = isset($meta['undo']['status']) ? sanitize_key($meta['undo']['status']) : '';
             $row = [
                 'id'   => isset($m['id']) ? sanitize_text_field($m['id']) : '',
                 'role' => (isset($m['role']) && $m['role'] === 'owner') ? 'owner' : 'agent',
-                'text' => isset($m['text']) ? wp_kses($m['text'], []) : '',
+                'text' => isset($m['text']) ? wp_kses((string) $m['text'], []) : '',
                 'cards' => [],
                 'proposal' => null,
-                'undo' => (isset($meta['undo']['status']) && $meta['undo']['status'] === 'available') ? 'available' : '',
+                'undo' => in_array($undo, ['available', 'undone'], true) ? $undo : '',
+                'steps' => self::clean_steps(isset($meta['steps']) ? $meta['steps'] : [], 60),
             ];
             foreach (array_slice((array) ($meta['cards'] ?? []), 0, 12) as $c) {
                 if (!is_array($c)) continue;
@@ -175,12 +236,13 @@ class Webruno_Mani {
                     'detail' => isset($c['detail']) ? sanitize_text_field($c['detail']) : '',
                     'ok'     => !empty($c['ok']),
                     'error'  => isset($c['error']) ? sanitize_text_field($c['error']) : '',
+                    'irreversible' => !empty($c['irreversible']),
                 ];
             }
             if (!empty($meta['proposal']) && is_array($meta['proposal'])) {
                 $items = [];
                 foreach (array_slice((array) ($meta['proposal']['items'] ?? []), 0, 12) as $it) {
-                    if (is_array($it)) $items[] = ['label' => sanitize_text_field($it['label'] ?? ''), 'detail' => sanitize_text_field($it['detail'] ?? '')];
+                    if (is_array($it)) $items[] = ['label' => sanitize_text_field($it['label'] ?? ''), 'detail' => sanitize_text_field($it['detail'] ?? ''), 'irreversible' => !empty($it['irreversible'])];
                 }
                 $row['proposal'] = ['status' => sanitize_key($meta['proposal']['status'] ?? ''), 'items' => $items];
             }

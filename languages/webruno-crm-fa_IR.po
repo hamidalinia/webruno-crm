@@ -521,3 +521,69 @@ msgstr "حرفه‌ای"
 
 msgid "Advanced"
 msgstr "پیشرفته"
+
+msgid "Tell Mani what you want…"
+msgstr "به مانی بگو چه می‌خواهی…"
+
+msgid "Enter to send, Shift+Enter for a new line"
+msgstr "Enter برای ارسال، Shift+Enter برای خط جدید"
+
+msgid "Mani is thinking…"
+msgstr "مانی در حال فکر کردن است…"
+
+msgid "Thought it through"
+msgstr "فکر کرد"
+
+msgid "Steps done: %d"
+msgstr "مراحل انجام‌شده: %d"
+
+msgid "%d s"
+msgstr "%d ثانیه"
+
+msgid "Approved."
+msgstr "تأیید شد."
+
+msgid "Rejected."
+msgstr "رد شد."
+
+msgid "Undone."
+msgstr "بازگردانی شد."
+
+msgid "cannot be undone"
+msgstr "قابل بازگشت نیست"
+
+msgid "Your AI site manager. Drafts first, nothing goes live without your approval."
+msgstr "مدیر هوشمند سایت شما. اول پیش‌نویس، بدون تأیید شما چیزی منتشر نمی‌شود."
+
+msgid "What should Mani do for your site?"
+msgstr "مانی چه کاری برای سایتت انجام بدهد؟"
+
+msgid "Write a page about our services"
+msgstr "یک صفحه درباره‌ی خدمات ما بنویس"
+
+msgid "Check the SEO of my pages and fix what is missing"
+msgstr "سئوی صفحه‌هایم را بررسی کن و کمبودها را درست کن"
+
+msgid "Write a blog post about our latest product"
+msgstr "یک نوشته درباره‌ی آخرین محصولمان بنویس"
+
+msgid "What should I improve on this site first?"
+msgstr "اول چه چیزی را در این سایت بهتر کنم؟"
+
+msgid "Latest messages"
+msgstr "آخرین پیام‌ها"
+
+msgid "Copy"
+msgstr "کپی"
+
+msgid "Copied"
+msgstr "کپی شد"
+
+msgid "Dismiss"
+msgstr "بستن"
+
+msgid "Open your Webruno account"
+msgstr "باز کردن حساب وبرانو"
+
+msgid "Mani needs JavaScript. Please enable it in your browser."
+msgstr "مانی به جاوااسکریپت نیاز دارد. لطفاً آن را در مرورگر فعال کنید."
